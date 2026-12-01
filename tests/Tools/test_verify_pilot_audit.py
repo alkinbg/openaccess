@@ -1,6 +1,10 @@
 import copy
 import hashlib
 import importlib.util
+import json
+import sys
+import tempfile
+from unittest import mock
 from pathlib import Path
 import unittest
 
@@ -15,7 +19,7 @@ class PilotAuditVerificationTest(unittest.TestCase):
         self.expected = module.read(module.DATA / "independent-audit.json")
         self.manifest = module.read(module.DATA / "manifest.json")
         self.spec_digest = hashlib.sha256(
-            (module.ROOT / "research/ruse-pbf-extraction.json").read_bytes()
+            (module.DATA / "extraction-spec.json").read_bytes()
         ).hexdigest()
         self.actual = {
             "snapshot": {
@@ -42,6 +46,16 @@ class PilotAuditVerificationTest(unittest.TestCase):
     def test_complete_audit_matches(self):
         self.compare_audit()
 
+    def test_archived_audit_does_not_depend_on_new_capture_specification(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "research").mkdir()
+            (root / "research/ruse-pbf-extraction.json").write_text('{"revision":2}', encoding="utf-8")
+            report = root / "postgis-audit.json"
+            report.write_text(json.dumps(self.actual), encoding="utf-8")
+            with mock.patch.object(module, "ROOT", root), mock.patch.object(sys, "argv", [str(SCRIPT), str(report)]):
+                module.main()
+
     def test_missing_road_context_edges_rejected(self):
         self.actual["all_linear_edges"] = self.expected["pedestrian_candidates"]["source_edges"]
         with self.assertRaisesRegex(ValueError, "all_linear_edges"):
@@ -64,7 +78,7 @@ class PilotAuditVerificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "evidence.source_base_at"):
             self.compare_audit()
 
-    def test_changed_current_specification_rejected_even_when_import_matches_current_spec(self):
+    def test_wrong_archived_specification_rejected_even_when_import_matches_wrong_spec(self):
         self.spec_digest = "b" * 64
         self.actual["snapshot"]["query_sha256"] = self.spec_digest
         with self.assertRaisesRegex(ValueError, "manifest.extraction_spec_sha256"):

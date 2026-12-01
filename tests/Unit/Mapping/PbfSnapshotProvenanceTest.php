@@ -22,7 +22,7 @@ final class PbfSnapshotProvenanceTest extends TestCase
     {
         $this->manifestPath = tempnam(sys_get_temp_dir(), 'oa-manifest-');
         $this->specificationPath = tempnam(sys_get_temp_dir(), 'oa-spec-');
-        file_put_contents($this->specificationPath, '{"revision":1}');
+        file_put_contents($this->specificationPath, $this->specification(1));
     }
 
     protected function tearDown(): void
@@ -67,13 +67,50 @@ final class PbfSnapshotProvenanceTest extends TestCase
         yield 'invalid specification' => ['extraction_spec_sha256', 'not-a-digest'];
     }
 
-    public function testChangingCurrentSpecificationCannotRelabelOldSnapshot(): void
+    public function testWrongArchivedSpecificationCannotRelabelOldSnapshot(): void
     {
         file_put_contents($this->manifestPath, json_encode($this->manifest(), JSON_THROW_ON_ERROR));
-        file_put_contents($this->specificationPath, '{"revision":2}');
+        file_put_contents($this->specificationPath, $this->specification(2));
 
         $this->expectExceptionMessage('different extraction specification');
         (new PbfSnapshotProvenance())->verify($this->manifestPath, $this->snapshot(), $this->specificationPath);
+    }
+
+    public function testHistoricalSpecificationRemainsUsableAfterNewCaptureRevision(): void
+    {
+        $manifest = $this->manifest();
+        file_put_contents($this->manifestPath, json_encode($manifest, JSON_THROW_ON_ERROR));
+        $newSpecification = tempnam(sys_get_temp_dir(), 'oa-spec-v2-');
+
+        try {
+            file_put_contents($newSpecification, $this->specification(2));
+            self::assertNotSame(hash_file('sha256', $newSpecification), $manifest['extraction_spec_sha256']);
+            self::assertSame(
+                $manifest['extraction_spec_sha256'],
+                (new PbfSnapshotProvenance())->verify($this->manifestPath, $this->snapshot(), $this->specificationPath),
+            );
+        } finally {
+            unlink($newSpecification);
+        }
+    }
+
+    public function testManifestMatchingDifferentPilotBoundsIsRejected(): void
+    {
+        $specification = json_decode($this->specification(1), true, flags: JSON_THROW_ON_ERROR);
+        $specification['bbox'][0] = 25.0;
+        file_put_contents($this->specificationPath, json_encode($specification, JSON_THROW_ON_ERROR));
+        file_put_contents($this->manifestPath, json_encode($this->manifest(), JSON_THROW_ON_ERROR));
+
+        $this->expectExceptionMessage('does not match the supported pilot area');
+        (new PbfSnapshotProvenance())->verify($this->manifestPath, $this->snapshot(), $this->specificationPath);
+    }
+
+    public function testMissingArchivedSpecificationIsRejected(): void
+    {
+        file_put_contents($this->manifestPath, json_encode($this->manifest(), JSON_THROW_ON_ERROR));
+
+        $this->expectExceptionMessage('archived PBF extraction specification is required');
+        (new PbfSnapshotProvenance())->verify($this->manifestPath, $this->snapshot(), '');
     }
 
     public function testMissingManifestIsRejected(): void
@@ -85,6 +122,16 @@ final class PbfSnapshotProvenanceTest extends TestCase
     private function snapshot(): OsmSnapshot
     {
         return new OsmSnapshot(self::SNAPSHOT_SHA, self::SOURCE_DATE, false, [], [], 'geofabrik-pbf');
+    }
+
+    private function specification(int $revision): string
+    {
+        return json_encode([
+            'revision' => $revision,
+            'area_key' => 'ruse-centre-v1',
+            'bbox' => [25.948, 43.844, 25.961, 43.853],
+            'source_method' => 'geofabrik-pbf',
+        ], JSON_THROW_ON_ERROR);
     }
 
     private function manifest(): array

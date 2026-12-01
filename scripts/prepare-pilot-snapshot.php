@@ -7,8 +7,8 @@ use App\Service\Mapping\PbfSnapshotProvenance;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 
-if (!in_array($argc, [3, 4], true) || file_exists($argv[2])) {
-    fwrite(STDERR, "Usage: php scripts/prepare-pilot-snapshot.php raw.json new-filtered.json [pbf-manifest.json]\n");
+if (!in_array($argc, [3, 5], true) || file_exists($argv[2])) {
+    fwrite(STDERR, "Usage: php scripts/prepare-pilot-snapshot.php raw.json new-filtered.json [pbf-manifest.json extraction-spec.json]\n");
     exit(2);
 }
 
@@ -18,9 +18,9 @@ if ($snapshot->sourceMethod === 'geofabrik-pbf') {
     $provenance['extraction_spec_sha256'] = (new PbfSnapshotProvenance())->verify(
         $argv[3] ?? '',
         $snapshot,
-        dirname(__DIR__).'/research/ruse-pbf-extraction.json',
+        $argv[4] ?? '',
     );
-} elseif ($argc === 4) {
+} elseif ($argc === 5) {
     throw new InvalidArgumentException('The PBF manifest is only valid for PBF-derived snapshots.');
 }
 $elements = [];

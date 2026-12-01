@@ -61,7 +61,12 @@ def main():
     # Verify the archive itself as well as the imported snapshot's reported hash.
     archive_digest = hashlib.sha256((DATA / "ruse-centre-v1.json").read_bytes()).hexdigest()
     compare(manifest["snapshot_sha256"], archive_digest, "archive.snapshot_sha256")
-    spec_digest = hashlib.sha256((ROOT / "research/ruse-pbf-extraction.json").read_bytes()).hexdigest()
+    spec_path = DATA / "extraction-spec.json"
+    spec_digest = hashlib.sha256(spec_path.read_bytes()).hexdigest()
+    specification = read(spec_path)
+    compare(manifest["bbox"], specification["bbox"], "archive.specification.bbox")
+    compare(manifest["source_method"], specification["source_method"], "archive.specification.source_method")
+    compare("ruse-centre-v1", specification["area_key"], "archive.specification.area_key")
     compare_audit(expected, actual, manifest, spec_digest)
     print("Actual PostGIS audit matches independent WGS84 pilot evidence.")
 

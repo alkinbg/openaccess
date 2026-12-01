@@ -68,7 +68,7 @@ jobs:
         run: |
           set -- var/geography/capture/raw.json var/geography/evidence/ruse-centre-v1.json
           if [ "$PROVIDER" = geofabrik ]; then
-            set -- "$@" var/geography/evidence/pbf-manifest.json
+            set -- "$@" var/geography/evidence/pbf-manifest.json var/geography/evidence/extraction-spec.json
           fi
           docker compose run --rm --no-deps app php scripts/prepare-pilot-snapshot.php "$@" > var/geography/evidence/source-manifest.json
           cat var/geography/evidence/source-manifest.json
@@ -80,7 +80,7 @@ jobs:
         run: |
           set --
           if [ "$PROVIDER" = geofabrik ]; then
-            set -- --source-manifest=var/geography/evidence/source-manifest.json
+            set -- --source-manifest=var/geography/evidence/source-manifest.json --extraction-spec=var/geography/evidence/extraction-spec.json
           fi
           docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json "$@" --env=prod --no-debug > var/geography/evidence/audit.json
           docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json "$@" --env=prod --no-debug > var/geography/audit-repeat.json

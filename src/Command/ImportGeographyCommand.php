@@ -35,7 +35,8 @@ final class ImportGeographyCommand extends Command
     {
         $this->addArgument('snapshot', InputArgument::REQUIRED, 'Local OSM snapshot JSON file')
             ->addOption('fixture', null, InputOption::VALUE_NONE, 'Explicitly import synthetic test data')
-            ->addOption('source-manifest', null, InputOption::VALUE_REQUIRED, 'Required provenance manifest for PBF-derived snapshots');
+            ->addOption('source-manifest', null, InputOption::VALUE_REQUIRED, 'Required provenance manifest for PBF-derived snapshots')
+            ->addOption('extraction-spec', null, InputOption::VALUE_REQUIRED, 'Required original archived extraction specification for PBF-derived snapshots');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -44,8 +45,9 @@ final class ImportGeographyCommand extends Command
             $fixture = (bool) $input->getOption('fixture');
             $snapshot = $this->reader->read((string) $input->getArgument('snapshot'), $fixture);
             $manifestPath = $input->getOption('source-manifest');
-            if ($snapshot->sourceMethod !== 'geofabrik-pbf' && $manifestPath !== null) {
-                throw new InvalidArgumentException('The PBF source manifest option is only valid for PBF-derived snapshots.');
+            $specificationPath = $input->getOption('extraction-spec');
+            if ($snapshot->sourceMethod !== 'geofabrik-pbf' && ($manifestPath !== null || $specificationPath !== null)) {
+                throw new InvalidArgumentException('PBF provenance options are only valid for PBF-derived snapshots.');
             }
 
             $queryHash = match ($snapshot->sourceMethod) {
@@ -54,7 +56,7 @@ final class ImportGeographyCommand extends Command
                 'geofabrik-pbf' => $this->pbfProvenance->verify(
                     (string) $manifestPath,
                     $snapshot,
-                    $this->projectDir.'/research/ruse-pbf-extraction.json',
+                    (string) $specificationPath,
                 ),
                 default => throw new InvalidArgumentException('Unsupported snapshot source method.'),
             };
