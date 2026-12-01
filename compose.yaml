@@ -1,0 +1,41 @@
+# Local development only. Do not deploy these credentials or the CLI server.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    user: "${OPENACCESS_UID:-1000}:${OPENACCESS_GID:-1000}"
+    environment:
+      COMPOSER_HOME: /tmp/composer
+      HOME: /tmp
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:${OPENACCESS_PORT:-8090}:8000"
+    command: ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/healthz') === '{\"status\":\"ok\"}' ? 0 : 1);"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgis/postgis:18-3.7
+    environment:
+      POSTGRES_DB: openaccess
+      POSTGRES_USER: openaccess
+      POSTGRES_PASSWORD: openaccess
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -tAc 'SELECT PostGIS_Version()' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  pgdata:
