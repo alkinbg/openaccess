@@ -83,5 +83,6 @@
     "report.privacy": "Respect people's privacy. Do not photograph faces, license plates or private details.",
     "footer.tag": "Open infrastructure for accessible mobility.",
     "footer.status": "Pre-alpha · working name · no live routing",
-    "footer.license": "AGPL-3.0 source code"
+    "footer.license": "AGPL-3.0 source code",
+    "route.step.example": "Yes (example)"
 }

@@ -58,3 +58,21 @@ test('preview is usable with scripting disabled', async ({ browser }) => {
         await context.close();
     }
 });
+
+
+test('mobile keyboard focus follows visual header order', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/bg');
+    const order = await page.locator('.site-header a').evaluateAll((links) => links.map((link) => {
+        const rect = link.getBoundingClientRect();
+        return { x: rect.x, y: rect.y };
+    }));
+    for (let i = 1; i < order.length; i++) {
+        const previous = order[i - 1];
+        const current = order[i];
+        expect(current.y >= previous.y - 2).toBeTruthy();
+        if (Math.abs(current.y - previous.y) < 2) {
+            expect(current.x).toBeGreaterThan(previous.x);
+        }
+    }
+});

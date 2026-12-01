@@ -22,7 +22,7 @@ These are code-based design previews, not live navigation or a submission servic
 
 ## Verification
 
-Run the PHP suite, Composer audit, and the browser suite (Playwright/axe) with a clean lock. Browser tests check all eight pages at 320 and 1440 px, keyboard skip, language continuity, evidence list and navigation without JS. These checks cover selected automatable rules only.
+Run the PHP suite, Composer audit, and the browser suite (Playwright/axe) with a clean lock. Browser tests check all eight pages at 320 and 1440 px, keyboard skip, language continuity, evidence list and navigation without JS. These checks cover selected automatable rules only. The first bootstrap CI run (https://github.com/alkinbg/openaccess/actions/runs/46641681545) passed 12 PHP tests / 195 assertions and 19 browser tests. Screenshots of the English landing and Bulgarian map at 320 and 1440 px were visually reviewed. The review identified a mobile header visual/focus-order mismatch, which is addressed in the locked-dependency follow-up with a regression test. Primary token contrast checks ranged from 5.71:1 to 12.39:1. This is not a full WCAG audit.
 
 Manual review still required: screen-reader use (NVDA/VoiceOver/TalkBack), real 200%/400% browser zoom, actual mobile devices, lived-experience feedback and meaningful tasks with consenting participants. Document findings and correct critical issues; never claim WCAG conformance based on axe alone.
 
