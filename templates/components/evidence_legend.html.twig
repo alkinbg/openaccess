@@ -1,0 +1,8 @@
+<section class="legend" aria-labelledby="legend-heading">
+    <h3 id="legend-heading">{{ 'map.legend'|trans }}</h3>
+    <ul class="legend-list">
+        {% for status in ['assessed','unknown','incompatible','conflict'] %}
+            <li><span class="status-swatch status-{{ status }}" aria-hidden="true"></span>{{ ('status.' ~ status)|trans }}</li>
+        {% endfor %}
+    </ul>
+</section>

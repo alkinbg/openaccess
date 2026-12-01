@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#16463d">
+    <title>{% block title %}OpenAccess{% endblock %}</title>
+    <link rel="icon" href="{{ app.request.basePath }}/images/brand.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ app.request.basePath }}/styles/openaccess.css">
+</head>
+<body>
+<a class="skip-link" href="#main">{{ 'nav.skip'|trans }}</a>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="{{ path('app_home') }}">
+            <img src="{{ app.request.basePath }}/images/brand.svg" width="38" height="38" alt="">
+            <span>Open<span class="brand-accent">Access</span></span>
+        </a>
+        <nav class="navigation" aria-label="{{ 'nav.main'|trans }}">
+            {% for route, label in {'app_home':'nav.home','app_preview_map':'nav.map','app_preview_route':'nav.route','app_preview_report':'nav.report'} %}
+                <a href="{{ path(route) }}"{% if current_page == route %} aria-current="page"{% endif %}>{{ label|trans }}</a>
+            {% endfor %}
+        </nav>
+        <nav class="languages" aria-label="{{ 'nav.language'|trans }}">
+            <a href="{{ path(current_page, {_locale: 'en'}) }}" lang="en" hreflang="en"{% if app.request.locale == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a href="{{ path(current_page, {_locale: 'bg'}) }}" lang="bg" hreflang="bg"{% if app.request.locale == 'bg' %} aria-current="page"{% endif %}>Български</a>
+        </nav>
+    </div>
+</header>
+<main id="main" class="container main-content" tabindex="-1">
+    {% include 'components/preview_notice.html.twig' only %}
+    {% block body %}{% endblock %}
+</main>
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div><strong>OpenAccess</strong><p>{{ 'footer.tag'|trans }}</p></div>
+        <div><p>{{ 'footer.status'|trans }}</p><a href="https://github.com/alkinbg/openaccess">{{ 'footer.license'|trans }}</a></div>
+    </div>
+</footer>
+</body>
+</html>

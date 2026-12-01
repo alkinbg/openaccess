@@ -16,3 +16,10 @@
 - Keep scope within the current phase. At its boundary, report acceptance criteria, test evidence, known blockers, design decisions and PR links; stop before starting the next phase. Do not claim completion with unmet required gates.
 - Escalate irreversible or material decisions (paid resources, public production deployment, data licensing, privacy, safety or destructive changes). Never buy a domain, provision a paid service or publish live navigation without explicit authorization.
 - Do not silently add an external vendor dependency. Make infrastructure portable and record migration or exit paths.
+
+## Technology verification and decision autonomy
+
+- The maintainer's technology suggestions are inputs, not mandatory dependencies. Choose the simplest verified solution that best serves the user need, even if it differs from an earlier proposal. Record the rationale and trade-offs.
+- Before adopting or upgrading any package, tool, provider or integration, consult current official documentation, release metadata, security advisories, license and costs; check the real repository and dependency lock. Cite dated sources in an ADR or decision note.
+- Test installation, lock consistency, functionality, accessibility, performance and failure behavior as relevant. Distinguish declared compatibility, automated checks, visual review and real-world evidence. Do not claim conformance or completed testing without evidence.
+- Keep experimental UX Native and external rendering integrations optional until device testing and lifecycle risks are understood. Do not introduce paid dependencies, personal-data processing or public releases without approval.
