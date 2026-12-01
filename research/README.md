@@ -27,4 +27,10 @@ OSM data and any derived geographic database are ODbL-1.0: © OpenStreetMap cont
 
 Exact equal/reversed two-point candidate geometries are grouped only for length reporting; overlapping partial edges and different levels may still affect totals. Connectivity is undirected by shared source node ID and includes restricted ways; it is a topology diagnostic, not a route. Tag presence (excluding blank/unknown/unspecified) is not measured completeness. Width/incline/kerb strings remain raw; later phases will normalize units with explicit provenance and test invalid values. Counts cannot measure all real infrastructure; manually inspect a representative sample before pilot release.
 
+## Research capture workflow
+
+The first public Overpass request returned HTTP 502 (https://github.com/alkinbg/openaccess/actions/runs/46646126758). For an explicit alternative one-off request, use `sh scripts/fetch-ruse-snapshot.sh var/geography/raw.json private-coffee`. Its official usage policy is https://overpass.private.coffee/. Do not use any public endpoint for live navigation or critical operations. Standard CI now uses fixtures only.
+
+For reproducible sharing, `php scripts/prepare-pilot-snapshot.php raw.json new-filtered.json > source-manifest.json` creates an allowlisted derived snapshot containing source IDs, coordinates, ordered way references and relevant raw tags, with ODbL attribution. It records both raw and filtered SHA-256 digests and the source database timestamp. Import and audit the filtered file; retain the exact query, selected provider, capture time, manifest and filtered data together. The original source response is not redistributed by this workflow. The filtered snapshot is ODbL, separate from software licensing.
+
 Live coverage remains unverified until a successful capture and stored audit are linked here.

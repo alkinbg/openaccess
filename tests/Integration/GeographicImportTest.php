@@ -72,4 +72,30 @@ final class GeographicImportTest extends KernelTestCase
             $db->rollBack();
         }
     }
+
+    public function testOutOfBoundsImportRollsBackAllRecords(): void
+    {
+        self::bootKernel();
+        $container = self::getContainer();
+        $db = $container->get(Connection::class);
+        $data = json_decode((string) file_get_contents(dirname(__DIR__).'/Fixtures/Mapping/synthetic-overpass.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($data['elements'] as &$element) {
+            if ($element['type'] === 'node') {
+                $element['lat'] = 40.0;
+            }
+        }
+        unset($element);
+        $snapshot = $container->get(OsmSnapshotReader::class)->decode(json_encode($data, JSON_THROW_ON_ERROR), true);
+        $query = hash('sha256', 'openaccess synthetic fixture v1');
+        $before = (int) $db->fetchOne('SELECT COUNT(*) FROM geo_snapshot');
+        try {
+            $container->get(OsmImportService::class)->import($snapshot, $query);
+            self::fail('An out-of-bounds import must be rejected.');
+        } catch (\InvalidArgumentException $exception) {
+            self::assertStringContainsString('No linear segments', $exception->getMessage());
+        }
+
+        self::assertSame($before, (int) $db->fetchOne('SELECT COUNT(*) FROM geo_snapshot'));
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM geo_snapshot WHERE source_sha256 = :sha', ['sha' => $snapshot->sha256]));
+    }
 }
