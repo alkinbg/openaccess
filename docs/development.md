@@ -11,7 +11,7 @@ export OPENACCESS_UID=$(id -u) OPENACCESS_GID=$(id -g)
 docker compose build app
 docker compose run --rm --no-deps app composer install --no-interaction
 docker compose up -d --wait db
-docker compose up -d app
+docker compose up -d --wait app
 ```
 
 Open http://127.0.0.1:8090. The optional OPENACCESS_PORT environment variable changes the host port. The database is not published to the host. The PHP built-in web server and example credentials are for development only.
