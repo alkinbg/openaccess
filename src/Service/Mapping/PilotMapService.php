@@ -46,7 +46,7 @@ final readonly class PilotMapService
                     'osm_type' => $row['osm_type'],
                     'osm_id' => $row['osm_id'],
                     'length_metres' => $row['length_metres'] === null ? null : round((float) $row['length_metres'], 2),
-                    'tags' => (object) $tags,
+                    'tags' => $tags,
                 ] + $evidence,
             ];
         }

@@ -88,6 +88,12 @@ final class PilotMapController extends AbstractController
             return new JsonResponse(['error' => 'pilot_snapshot_unavailable'], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
+        // Keep tags a JSON object even when empty, while Twig receives iterable arrays.
+        foreach ($data['features'] as &$feature) {
+            $feature['properties']['tags'] = (object) $feature['properties']['tags'];
+        }
+        unset($feature);
+
         return new JsonResponse($data, Response::HTTP_OK, [
             'Content-Type' => 'application/geo+json',
             'Cache-Control' => 'no-store',

@@ -139,5 +139,7 @@
     "pilot.coordinates": "Coordinates (longitude, latitude)",
     "pilot.tags": "Source tags",
     "pilot.empty.tags": "No relevant tags",
-    "pilot.osm": "View original OSM object"
+    "pilot.osm": "View original OSM object",
+    "pilot.selection.clear": "Clear selection",
+    "pilot.map.orientation": "North is up. This is a geometry inventory without street-name or building tiles. Select a line or point, or use the text view."
 }

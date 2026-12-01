@@ -24,7 +24,7 @@
 .pilot-legend li { display: flex; align-items: center; gap: .6rem; font-size: .95rem; }
 .pilot-swatch { display: inline-block; flex: 0 0 1.5rem; height: 0; border-top: 4px solid currentColor; }
 .pilot-swatch-unknown { color: var(--unknown); border-top-style: dashed; }
-.pilot-swatch-reported { color: var(--incompatible); border-top: 6px double currentColor; }
+.pilot-swatch-reported { color: var(--incompatible); border-top: 6px dashed currentColor; }
 .pilot-swatch-review { color: var(--conflict); border-top-style: dotted; }
 .pilot-swatch-context { color: #78857e; }
 .pilot-swatch-point { flex-basis: .9rem; width: .9rem; height: .9rem; border: 2px solid var(--accent-dark); border-radius: 50%; background: #fff; }
@@ -37,10 +37,9 @@
 .pilot-attributes dt { font-weight: 700; }
 .pilot-pagination { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pilot-pagination-summary { font-size: .92rem; color: var(--muted); }
-.leaflet-popup-content a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; }
-.leaflet-popup-content p { margin-block: .4rem; }
-.leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; line-height: 44px; }
-.leaflet-popup-content-wrapper { padding-right: 1rem; }
+.pilot-map-selection { display: grid; gap: .6rem; padding: .8rem; border: 2px solid #142d40; border-radius: .75rem; background: var(--paper); }
+.pilot-map-selection p { font-weight: 650; }
+.pilot-map-note { color: var(--muted); font-size: .9rem; }
 @media (max-width: 58rem) { .pilot-workspace { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 36rem) {
     .pilot-stats { grid-template-columns: minmax(0,1fr); }

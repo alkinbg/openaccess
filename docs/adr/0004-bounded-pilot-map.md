@@ -28,3 +28,5 @@ Profiles overview, step-free and wheelchair provide raw-source screening only. M
 ## Verification and gates
 
 Test API, invalid inputs, profile classifications, real counts, keyboard and text fallback, local-only requests, renderer failure and mobile reflow. Screenshot review required. Maintain #13 and #16 before public release; real device/screen-reader and lived-experience tests are not replaced by automated axe checks. Stop before Phase 5.
+
+Use a persistent selected-feature panel below the map rather than transient map popups. Raw tags remain iterable arrays for Twig and JSON objects for API consumers. The map shows a metric scale, north-up orientation and clearly states that street names/building tiles are not included. Selection styling is not an accessibility rating.

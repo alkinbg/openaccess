@@ -60,6 +60,14 @@
                     <button class="button button-secondary" id="pilot-reset" type="button">{{ 'pilot.reset'|trans }}</button>
                 </div>
                 <div id="pilot-map" class="pilot-map" role="region" aria-label="{{ 'pilot.map'|trans }}" hidden></div>
+                <div id="pilot-map-selection" class="pilot-map-selection" hidden>
+                    <p id="pilot-selection-label" role="status"></p>
+                    <div class="pilot-controls">
+                        <a id="pilot-selection-link" class="button button-secondary">{{ 'pilot.details'|trans }}</a>
+                        <button id="pilot-selection-clear" class="button button-secondary" type="button">{{ 'pilot.selection.clear'|trans }}</button>
+                    </div>
+                </div>
+                <p class="pilot-map-note">{{ 'pilot.map.orientation'|trans }}</p>
             </div>
             <p class="pilot-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></p>
             <div class="legend">

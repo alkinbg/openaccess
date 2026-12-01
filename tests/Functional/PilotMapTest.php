@@ -76,5 +76,6 @@ final class PilotMapTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#feature-details', $id);
         self::assertSelectorExists('#feature-details a[href^="https://www.openstreetmap.org/node/"]');
+        self::assertSelectorExists('#feature-details .pilot-attributes dt code');
     }
 }

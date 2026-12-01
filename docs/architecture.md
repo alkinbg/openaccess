@@ -2,7 +2,7 @@
 
 ## Stack
 
-Symfony 8, PHP 8.4+, PostgreSQL/PostGIS, Doctrine ORM and DBAL, Twig, Symfony UX/Stimulus, MapLibre GL JS, OpenStreetMap data. Evaluate a compatible routing engine against a local test graph before adopting it. Docker Compose for reproducible local development; Redis and Messenger only when justified by workloads. Pin dependencies through lock files after verifying supported versions.
+Symfony 8, PHP 8.4+, PostgreSQL/PostGIS, Doctrine ORM and DBAL, Twig, locally built Leaflet SVG for the bounded pilot (ADR 0004), OpenStreetMap data. Symfony UX/Stimulus and MapLibre remain candidates for future justified requirements. Evaluate a compatible routing engine against a local test graph before adopting it. Docker Compose for reproducible local development; Redis and Messenger only when justified by workloads. Pin dependencies through lock files after verifying supported versions.
 
 ## Boundaries
 
@@ -33,7 +33,7 @@ OSM extract -> staged import -> topology validation -> versioned graph -> map AP
 
 ## Proposed API
 
-- `GET /api/v1/map/features?bbox=...`: bounded, paginated public GeoJSON with attribution and coverage metadata.
+- `GET /api/v1/map/features?bbox=...`: bounded GeoJSON with attribution and coverage metadata; the text view is paginated. The fixed pilot API rejects a response exceeding its explicit feature cap.
 - `POST /api/v1/reports`: rate limited, validated and authenticated for MVP; idempotency strategy to be specified.
 - `GET /api/v1/reports/{id}`: public redacted representation of approved reports.
 - `POST /api/v1/routes`: endpoints and profile constraints; returns alternatives, per-segment evidence coverage, limitations and graph revision. No persistence of precise journey history by default.

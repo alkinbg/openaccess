@@ -23,6 +23,10 @@ for (const [path, width] of [['/map', 1440], ['/bg/map', 320]]) {
         await page.locator('.pilot-results .pilot-detail-link').first().click();
         await expect(page.locator('#feature-details')).toBeVisible();
         await expect(page.locator('#pilot-map-ui')).toHaveAttribute('data-state', 'ready');
+        await expect(page.locator('#pilot-map-selection')).toBeVisible();
+        await page.locator('#pilot-selection-clear').click();
+        await expect(page.locator('#pilot-map-selection')).toBeHidden();
+        await expect(page.locator('#pilot-map')).toBeFocused();
     });
 }
 
