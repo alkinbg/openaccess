@@ -43,6 +43,7 @@ final class GeographicImportTest extends KernelTestCase
             self::assertSame(1, $report['nodes']['crossing_nodes']);
             self::assertSame(1, $report['nodes']['kerb_tagged_nodes']);
 
+            self::assertSame(6, $report['all_linear_edges']);
             $candidates = $report['pedestrian_candidates'];
             self::assertSame(5, $candidates['source_edges']);
             self::assertSame(4, $candidates['distinct_geometries']);

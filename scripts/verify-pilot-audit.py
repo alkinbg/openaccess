@@ -25,6 +25,12 @@ def compare(expected, actual, path):
         raise ValueError(f"{path}: expected {expected}, got {actual}")
 
 
+def compare_audit(expected, actual, snapshot):
+    compare(snapshot, actual["snapshot"], "snapshot")
+    for section in ("ways", "nodes", "all_linear_edges", "pedestrian_candidates"):
+        compare(expected[section], actual[section], section)
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("Usage: verify-pilot-audit.py postgis-audit.json")
@@ -46,9 +52,7 @@ def main():
         "east": manifest["bbox"][2],
         "north": manifest["bbox"][3],
     }
-    compare(snapshot, actual["snapshot"], "snapshot")
-    for section in ("ways", "nodes", "pedestrian_candidates"):
-        compare(expected[section], actual[section], section)
+    compare_audit(expected, actual, snapshot)
     print("Actual PostGIS audit matches independent WGS84 pilot evidence.")
 
 
