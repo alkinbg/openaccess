@@ -20,5 +20,7 @@
   "outside_referenced_nodes": 405,
   "source_writingprogram": "osmium/1.16.0",
   "source_replication_base_url": "https://download.geofabrik.de/europe/bulgaria/updates",
-  "source_replication_sequence": 4987
+  "source_replication_sequence": 4987,
+  "source_method": "geofabrik-pbf",
+  "extraction_spec_sha256": "d52d7fd739259b815f2fdb2df2e0df7fcd49e396891f22ebed6e95bfed65d8d1"
 }

@@ -153,6 +153,7 @@ def extract(source, destination):
             "bounded_pbf_sha256": file_hash(filtered),
             "extraction_spec_sha256": hashlib.sha256(spec_bytes).hexdigest(),
             "intermediate_sha256": hashlib.sha256(result).hexdigest(),
+            "snapshot_sha256": hashlib.sha256(result).hexdigest(),
             "osmium_version": version,
             "source_license": "ODbL-1.0",
             "attribution": COPYRIGHT,

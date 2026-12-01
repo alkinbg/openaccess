@@ -64,6 +64,24 @@ class PilotAuditVerificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "evidence.source_base_at"):
             self.compare_audit()
 
+    def test_changed_current_specification_rejected_even_when_import_matches_current_spec(self):
+        self.spec_digest = "b" * 64
+        self.actual["snapshot"]["query_sha256"] = self.spec_digest
+        with self.assertRaisesRegex(ValueError, "manifest.extraction_spec_sha256"):
+            self.compare_audit()
+
+    def test_stale_independent_specification_rejected(self):
+        self.manifest["extraction_spec_sha256"] = "b" * 64
+        self.spec_digest = self.manifest["extraction_spec_sha256"]
+        self.actual["snapshot"]["query_sha256"] = self.spec_digest
+        with self.assertRaisesRegex(ValueError, "evidence.extraction_spec_sha256"):
+            self.compare_audit()
+
+    def test_missing_evidence_specification_rejected(self):
+        del self.expected["extraction_spec_sha256"]
+        with self.assertRaises(KeyError):
+            self.compare_audit()
+
     def test_missing_evidence_provenance_rejected(self):
         del self.expected["snapshot_sha256"]
         with self.assertRaises(KeyError):

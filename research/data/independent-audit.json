@@ -86,5 +86,6 @@
     "No sidewalk length inferred from road tags.",
     "Provider checksum not supplied; local SHA-256 recorded.",
     "PostGIS and Osmium workflow not executed in the local extraction environment."
-  ]
+  ],
+  "extraction_spec_sha256": "d52d7fd739259b815f2fdb2df2e0df7fcd49e396891f22ebed6e95bfed65d8d1"
 }

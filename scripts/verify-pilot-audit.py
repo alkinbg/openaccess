@@ -29,11 +29,13 @@ def compare_audit(expected, actual, manifest, spec_digest):
     # Independent evidence must describe the same archived bytes and source date.
     compare(expected["snapshot_sha256"], manifest["snapshot_sha256"], "evidence.snapshot_sha256")
     compare(expected["source_base_at"], manifest["source_base_at"], "evidence.source_base_at")
+    compare(expected["extraction_spec_sha256"], manifest["extraction_spec_sha256"], "evidence.extraction_spec_sha256")
+    compare(manifest["extraction_spec_sha256"], spec_digest, "manifest.extraction_spec_sha256")
     snapshot = {
         "area_key": "ruse-centre-v1",
         "source_kind": "osm",
         "source_sha256": manifest["snapshot_sha256"],
-        "query_sha256": spec_digest,
+        "query_sha256": manifest["extraction_spec_sha256"],
         "source_base_at": manifest["source_base_at"],
         "source_license": "ODbL-1.0",
         "skipped_outside_edges": expected["skipped_outside_edges"],

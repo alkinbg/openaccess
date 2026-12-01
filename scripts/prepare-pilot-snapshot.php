@@ -3,15 +3,26 @@
 declare(strict_types=1);
 
 use App\Service\Mapping\OsmSnapshotReader;
+use App\Service\Mapping\PbfSnapshotProvenance;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 
-if ($argc !== 3 || file_exists($argv[2])) {
-    fwrite(STDERR, "Usage: php scripts/prepare-pilot-snapshot.php raw.json new-filtered.json\n");
+if (!in_array($argc, [3, 4], true) || file_exists($argv[2])) {
+    fwrite(STDERR, "Usage: php scripts/prepare-pilot-snapshot.php raw.json new-filtered.json [pbf-manifest.json]\n");
     exit(2);
 }
 
 $snapshot = (new OsmSnapshotReader())->read($argv[1]);
+$provenance = [];
+if ($snapshot->sourceMethod === 'geofabrik-pbf') {
+    $provenance['extraction_spec_sha256'] = (new PbfSnapshotProvenance())->verify(
+        $argv[3] ?? '',
+        $snapshot,
+        dirname(__DIR__).'/research/ruse-pbf-extraction.json',
+    );
+} elseif ($argc === 4) {
+    throw new InvalidArgumentException('The PBF manifest is only valid for PBF-derived snapshots.');
+}
 $elements = [];
 $nodes = $snapshot->nodes;
 $ways = $snapshot->ways;
@@ -48,9 +59,10 @@ if ($written !== strlen($data)) {
 echo json_encode([
     'raw_source_sha256' => $snapshot->sha256,
     'filtered_source_sha256' => hash('sha256', $data),
+    'snapshot_sha256' => hash('sha256', $data),
     'source_base_at' => $snapshot->sourceBaseAt,
     'source_method' => $snapshot->sourceMethod,
     'filter_revision' => 1,
     'source_license' => 'ODbL-1.0',
     'attribution' => '© OpenStreetMap contributors — https://www.openstreetmap.org/copyright',
-], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
+] + $provenance, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";

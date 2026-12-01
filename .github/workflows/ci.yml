@@ -39,8 +39,8 @@ jobs:
         run: |
           (cd research/data && sha256sum --check SHA256SUMS)
           mkdir -p var/geography
-          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --env=test --no-debug > var/geography/pilot-audit.json
-          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --env=test --no-debug > var/geography/pilot-audit-repeat.json
+          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --source-manifest=research/data/manifest.json --env=test --no-debug > var/geography/pilot-audit.json
+          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --source-manifest=research/data/manifest.json --env=test --no-debug > var/geography/pilot-audit-repeat.json
           cmp var/geography/pilot-audit.json var/geography/pilot-audit-repeat.json
           python3 scripts/verify-pilot-audit.py var/geography/pilot-audit.json
           cat var/geography/pilot-audit.json

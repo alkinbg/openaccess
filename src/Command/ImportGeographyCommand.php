@@ -8,6 +8,7 @@ use App\Service\Mapping\GeographicAuditService;
 use App\Service\Mapping\OsmImportService;
 use App\Service\Mapping\OsmSnapshotReader;
 use App\Service\Mapping\PilotArea;
+use App\Service\Mapping\PbfSnapshotProvenance;
 use InvalidArgumentException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,6 +25,7 @@ final class ImportGeographyCommand extends Command
         private readonly OsmSnapshotReader $reader,
         private readonly OsmImportService $importer,
         private readonly GeographicAuditService $audit,
+        private readonly PbfSnapshotProvenance $pbfProvenance,
         #[Autowire('%kernel.project_dir%')] private readonly string $projectDir,
     ) {
         parent::__construct();
@@ -32,7 +34,8 @@ final class ImportGeographyCommand extends Command
     protected function configure(): void
     {
         $this->addArgument('snapshot', InputArgument::REQUIRED, 'Local OSM snapshot JSON file')
-            ->addOption('fixture', null, InputOption::VALUE_NONE, 'Explicitly import synthetic test data');
+            ->addOption('fixture', null, InputOption::VALUE_NONE, 'Explicitly import synthetic test data')
+            ->addOption('source-manifest', null, InputOption::VALUE_REQUIRED, 'Required provenance manifest for PBF-derived snapshots');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -40,10 +43,19 @@ final class ImportGeographyCommand extends Command
         try {
             $fixture = (bool) $input->getOption('fixture');
             $snapshot = $this->reader->read((string) $input->getArgument('snapshot'), $fixture);
+            $manifestPath = $input->getOption('source-manifest');
+            if ($snapshot->sourceMethod !== 'geofabrik-pbf' && $manifestPath !== null) {
+                throw new InvalidArgumentException('The PBF source manifest option is only valid for PBF-derived snapshots.');
+            }
+
             $queryHash = match ($snapshot->sourceMethod) {
                 'fixture' => hash('sha256', 'openaccess synthetic fixture v1'),
                 'overpass' => hash_file('sha256', $this->projectDir.'/'.PilotArea::QUERY),
-                'geofabrik-pbf' => hash_file('sha256', $this->projectDir.'/research/ruse-pbf-extraction.json'),
+                'geofabrik-pbf' => $this->pbfProvenance->verify(
+                    (string) $manifestPath,
+                    $snapshot,
+                    $this->projectDir.'/research/ruse-pbf-extraction.json',
+                ),
                 default => throw new InvalidArgumentException('Unsupported snapshot source method.'),
             };
             if ($queryHash === false) {

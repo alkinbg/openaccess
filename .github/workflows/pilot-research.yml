@@ -66,7 +66,11 @@ jobs:
           git diff --exit-code -- composer.lock
       - name: Prepare privacy-minimized reproducible snapshot
         run: |
-          docker compose run --rm --no-deps app php scripts/prepare-pilot-snapshot.php var/geography/capture/raw.json var/geography/evidence/ruse-centre-v1.json > var/geography/evidence/source-manifest.json
+          set -- var/geography/capture/raw.json var/geography/evidence/ruse-centre-v1.json
+          if [ "$PROVIDER" = geofabrik ]; then
+            set -- "$@" var/geography/evidence/pbf-manifest.json
+          fi
+          docker compose run --rm --no-deps app php scripts/prepare-pilot-snapshot.php "$@" > var/geography/evidence/source-manifest.json
           cat var/geography/evidence/source-manifest.json
       - name: Start PostGIS and apply schema
         run: |
@@ -74,8 +78,12 @@ jobs:
           docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=prod --no-debug
       - name: Import and audit the same snapshot twice
         run: |
-          docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json --env=prod --no-debug > var/geography/evidence/audit.json
-          docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json --env=prod --no-debug > var/geography/audit-repeat.json
+          set --
+          if [ "$PROVIDER" = geofabrik ]; then
+            set -- --source-manifest=var/geography/evidence/source-manifest.json
+          fi
+          docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json "$@" --env=prod --no-debug > var/geography/evidence/audit.json
+          docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json "$@" --env=prod --no-debug > var/geography/audit-repeat.json
           cmp var/geography/evidence/audit.json var/geography/audit-repeat.json
           cat var/geography/evidence/audit.json
           gzip -n -c var/geography/evidence/ruse-centre-v1.json > var/geography/evidence/ruse-centre-v1.json.gz
