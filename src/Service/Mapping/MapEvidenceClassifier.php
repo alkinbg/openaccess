@@ -14,18 +14,21 @@ final class MapEvidenceClassifier
      */
     public function classify(string $category, array $tags, string $profile): array
     {
+        $foot = strtolower(trim($tags['foot'] ?? $tags['access'] ?? ''));
+        if (in_array($foot, ['no', 'private', 'customers', 'destination', 'delivery', 'agricultural', 'forestry', 'military', 'permit'], true)) {
+            return ['state' => 'reported', 'reason' => 'restricted'];
+        }
+
+        // Even a road-context object can carry an explicit access limitation.
+        // Without one, its geometry is only context, never a verified sidewalk.
         if ($category === 'road_context') {
             return ['state' => 'context', 'reason' => 'road'];
         }
 
         $wheelchair = strtolower(trim($tags['wheelchair'] ?? ''));
-        $foot = strtolower(trim($tags['foot'] ?? $tags['access'] ?? ''));
         $wheelchairValues = array_map('trim', explode(';', $wheelchair));
         if (in_array('yes', $wheelchairValues, true) && in_array('no', $wheelchairValues, true)) {
             return ['state' => 'review', 'reason' => 'mixed-wheelchair'];
-        }
-        if (in_array($foot, ['no', 'private', 'customers', 'destination', 'delivery', 'agricultural', 'forestry', 'military', 'permit'], true)) {
-            return ['state' => 'reported', 'reason' => 'restricted'];
         }
         if ($profile !== 'overview' && ($tags['highway'] ?? null) === 'steps') {
             return ['state' => 'reported', 'reason' => 'steps'];

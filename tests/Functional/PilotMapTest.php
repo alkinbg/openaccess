@@ -83,6 +83,39 @@ final class PilotMapTest extends WebTestCase
         }
     }
 
+    public function testRealRoadContextRetainsExplicitAccessRestrictions(): void
+    {
+        $client = self::createClient();
+
+        foreach (['overview', 'step-free', 'wheelchair'] as $profile) {
+            $client->request('GET', '/api/v1/map/features?profile='.$profile);
+            self::assertResponseIsSuccessful();
+            $data = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+            $customerOnlySegments = [];
+            $footProhibitedSegments = [];
+            foreach ($data['features'] as $feature) {
+                $properties = $feature['properties'];
+                if ($properties['category'] !== 'road_context') {
+                    continue;
+                }
+                if ($properties['osm_id'] === '1548346576') {
+                    $customerOnlySegments[] = $properties;
+                    self::assertSame('customers', $properties['tags']['access']);
+                    self::assertSame('reported', $properties['state']);
+                    self::assertSame('restricted', $properties['reason']);
+                }
+                if (($properties['tags']['foot'] ?? null) === 'no') {
+                    $footProhibitedSegments[] = $properties;
+                    self::assertSame('reported', $properties['state']);
+                    self::assertSame('restricted', $properties['reason']);
+                }
+            }
+
+            self::assertNotEmpty($customerOnlySegments);
+            self::assertNotEmpty($footProhibitedSegments);
+        }
+    }
+
     #[DataProvider('invalidQueries')]
     public function testInvalidQueriesAreRejected(string $query): void
     {

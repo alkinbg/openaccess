@@ -36,6 +36,11 @@ final class MapEvidenceClassifierTest extends TestCase
             yield ['pedestrian', ['foot' => 'delivery'], $profile, 'reported', 'restricted'];
             yield ['pedestrian', ['access' => 'customers', 'foot' => 'yes'], $profile, 'unknown', 'unassessed'];
             yield ['pedestrian', ['access' => 'permissive'], $profile, 'unknown', 'unassessed'];
+            yield ['road_context', ['highway' => 'service', 'access' => 'customers'], $profile, 'reported', 'restricted'];
+            yield ['road_context', ['highway' => 'cycleway', 'foot' => 'no'], $profile, 'reported', 'restricted'];
+            yield ['road_context', ['access' => 'private', 'foot' => 'yes'], $profile, 'context', 'road'];
+            yield ['road_context', ['access' => 'permissive'], $profile, 'context', 'road'];
+            yield ['pedestrian', ['access' => 'private', 'wheelchair' => 'yes;no'], $profile, 'reported', 'restricted'];
         }
     }
 }
