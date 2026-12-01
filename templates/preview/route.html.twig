@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'route.title'|trans }} · OpenAccess{% endblock %}
+{% block body %}
+<header class="page-heading"><p class="eyebrow">{{ 'nav.route'|trans }}</p><h1>{{ 'route.title'|trans }}</h1><p class="lead">{{ 'route.intro'|trans }}</p></header>
+<div class="workspace-grid route-grid">
+    <section class="panel" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">{{ 'route.profile'|trans }}</h2>
+        <dl class="profile-list">
+            <div><dt>{{ 'route.step'|trans }}</dt><dd><span class="check-mark" aria-hidden="true">✓</span> {{ 'route.step.example'|trans }}</dd></div>
+            <div><dt>{{ 'route.width'|trans }}</dt><dd>{{ 'route.width.example'|trans }}</dd></div>
+            <div><dt>{{ 'route.slope'|trans }}</dt><dd>{{ 'route.slope.example'|trans }}</dd></div>
+            <div><dt>{{ 'route.unknown'|trans }}</dt><dd>{{ 'route.unknown.example'|trans }}</dd></div>
+        </dl>
+    </section>
+    <section class="panel outcome-panel" aria-labelledby="outcome-heading">
+        <p class="eyebrow">{{ 'route.result'|trans }}</p>
+        <span class="state-label"><span class="status-swatch status-unknown" aria-hidden="true"></span>{{ 'status.unknown'|trans }}</span>
+        <h2 id="outcome-heading">{{ 'route.no.title'|trans }}</h2>
+        <p>{{ 'route.no.text'|trans }}</p>
+        <h3>{{ 'route.next'|trans }}</h3><p>{{ 'route.next.text'|trans }}</p>
+        <a class="button button-primary" href="{{ path('app_preview_map') }}">{{ 'route.next'|trans }}</a>
+    </section>
+</div>
+<section class="panel summary-panel" aria-labelledby="route-summary-heading">
+    <h2 id="route-summary-heading">{{ 'route.summary'|trans }}</h2>
+    <ul class="detail-list">{% for key in ['one','two','three'] %}<li>{{ ('route.summary.' ~ key)|trans }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

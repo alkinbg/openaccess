@@ -14,7 +14,8 @@ final class HomeControllerTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'OpenAccess');
+        self::assertSelectorTextContains('h1', 'Everyone deserves a way.');
         self::assertSelectorTextContains('main', 'Live maps and navigation are not yet available.');
+        self::assertSelectorExists('a[href="/preview/map"]');
     }
 }

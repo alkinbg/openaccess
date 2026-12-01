@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'map.title'|trans }} · OpenAccess{% endblock %}
+{% block body %}
+<header class="page-heading"><p class="eyebrow">{{ 'nav.map'|trans }}</p><h1>{{ 'map.title'|trans }}</h1><p class="lead">{{ 'map.intro'|trans }}</p><a class="button button-secondary" href="#evidence">{{ 'map.list.jump'|trans }}</a></header>
+<div class="workspace-grid">
+    <section class="panel map-panel" aria-labelledby="map-heading">
+        <h2 id="map-heading">{{ 'map.example'|trans }}</h2>
+        {% include 'components/map_illustration.html.twig' only %}
+        {% include 'components/evidence_legend.html.twig' only %}
+    </section>
+    <section class="panel" id="evidence" tabindex="-1" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">{{ 'map.list'|trans }}</h2>
+        <ul class="evidence-list">
+            {% for segment, status in {'one':'assessed','two':'unknown','three':'incompatible','four':'conflict'} %}
+                <li><span class="state-label"><span class="status-swatch status-{{ status }}" aria-hidden="true"></span>{{ ('status.' ~ status)|trans }}</span><h3>{{ ('map.segment.' ~ segment)|trans }}</h3><p>{{ ('map.segment.' ~ segment ~ '.text')|trans }}</p></li>
+            {% endfor %}
+        </ul>
+        <a class="button button-primary" href="{{ path('app_preview_route') }}">{{ 'nav.route'|trans }} <span aria-hidden="true">→</span></a>
+    </section>
+</div>
+{% endblock %}

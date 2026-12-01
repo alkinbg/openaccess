@@ -10,9 +10,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class HomeController extends AbstractController
 {
-    #[Route('/', name: 'app_home', methods: ['GET'])]
+    #[Route(path: ['en' => '/', 'bg' => '/bg'], name: 'app_home', methods: ['GET'])]
     public function __invoke(): Response
     {
-        return $this->render('home/index.html.twig');
+        return $this->render('home/index.html.twig', ['current_page' => 'app_home']);
     }
 }

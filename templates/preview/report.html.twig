@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'report.title'|trans }} · OpenAccess{% endblock %}
+{% block body %}
+<header class="page-heading"><p class="eyebrow">{{ 'nav.report'|trans }}</p><h1>{{ 'report.title'|trans }}</h1><p class="lead">{{ 'report.intro'|trans }}</p></header>
+<div class="workspace-grid report-grid">
+    <section class="panel" aria-labelledby="observation-heading">
+        <h2 id="observation-heading">{{ 'report.details'|trans }}</h2>
+        <dl class="report-fields">
+            {% for key in ['location','type','measurement','description'] %}
+                <div><dt>{{ ('report.' ~ key)|trans }}</dt><dd>{{ ('report.' ~ key ~ '.example')|trans }}</dd></div>
+            {% endfor %}
+            <div><dt>{{ 'report.photo'|trans }}</dt><dd class="photo-placeholder">{{ 'report.photo.example'|trans }}</dd></div>
+        </dl>
+        <p class="report-disabled">{{ 'report.no.submit'|trans }}</p>
+    </section>
+    <aside class="panel" aria-labelledby="review-heading">
+        <h2 id="review-heading">{{ 'report.review'|trans }}</h2>
+        <p>{{ 'report.review.text'|trans }}</p>
+        <p class="privacy-note">{{ 'report.privacy'|trans }}</p>
+        <a class="button button-secondary" href="{{ path('app_preview_map') }}">{{ 'nav.map'|trans }}</a>
+    </aside>
+</div>
+{% endblock %}

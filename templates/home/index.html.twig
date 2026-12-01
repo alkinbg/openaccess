@@ -1,19 +1,43 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex">
-    <title>OpenAccess — Everyone deserves a way</title>
-</head>
-<body>
-    <main>
-        <h1>OpenAccess</h1>
-        <p>Everyone deserves a way.</p>
-        <p>We are building open infrastructure for accessible mobility.</p>
-        <h2>Project status</h2>
-        <p>This is a development preview. Live maps and navigation are not yet available.</p>
-        <p><a href="https://github.com/alkinbg/openaccess">Project source code and documentation</a></p>
-    </main>
-</body>
-</html>
+{% extends 'base.html.twig' %}
+{% block title %}OpenAccess — {{ 'home.title'|trans }}{% endblock %}
+{% block body %}
+<section class="hero" aria-labelledby="home-heading">
+    <div class="hero-copy">
+        <p class="eyebrow">{{ 'home.eyebrow'|trans }}</p>
+        <h1 id="home-heading">{{ 'home.title'|trans }}</h1>
+        <p class="lead">{{ 'home.lead'|trans }}</p>
+        <div class="actions">
+            <a class="button button-primary" href="{{ path('app_preview_map') }}">{{ 'home.cta'|trans }} <span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="{{ path('app_preview_report') }}">{{ 'home.secondary'|trans }}</a>
+        </div>
+        <p class="pilot-note"><span class="pilot-dot" aria-hidden="true"></span>{{ 'home.pilot'|trans }}</p>
+    </div>
+    <div class="hero-visual">
+        {% include 'components/map_illustration.html.twig' only %}
+        <div class="hero-visual-detail">
+            <span class="status-swatch status-unknown" aria-hidden="true"></span>
+            <div><strong>{{ 'status.unknown'|trans }}</strong><p>{{ 'map.segment.two.text'|trans }}</p></div>
+        </div>
+    </div>
+</section>
+<section class="feature-section" aria-labelledby="features-heading">
+    <div class="section-intro"><h2 id="features-heading">{{ 'home.section.title'|trans }}</h2><p>{{ 'home.section.lead'|trans }}</p></div>
+    <div class="feature-grid">
+        {% for key, route in {'map':'app_preview_map','route':'app_preview_route','community':'app_preview_report'} %}
+            <article class="feature-card">
+                <span class="feature-symbol" aria-hidden="true">
+                    {% if key == 'map' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg>
+                    {% elseif key == 'route' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 5h8a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h8"/></svg>
+                    {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-9-5-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11Z"/></svg>{% endif %}
+                </span>
+                <h3><a href="{{ path(route) }}">{{ ('home.card.' ~ key ~ '.title')|trans }} <span aria-hidden="true">↗</span></a></h3>
+                <p>{{ ('home.card.' ~ key ~ '.text')|trans }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+<section class="community-banner" aria-labelledby="community-heading">
+    <div><h2 id="community-heading">{{ 'home.community.title'|trans }}</h2><p>{{ 'home.community.text'|trans }}</p></div>
+    <a class="button button-light" href="https://github.com/alkinbg/openaccess">{{ 'nav.source'|trans }} <span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}
