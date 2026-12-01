@@ -29,6 +29,11 @@ jobs:
         run: docker compose up -d --wait db
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
+      - name: Smoke-test the development web server
+        run: |
+          docker compose up -d app
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:8090/healthz | grep -F '"status":"ok"'
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8090/ | grep -F 'Live maps and navigation are not yet available.'
       - name: Stop services
         if: always()
         run: docker compose down
