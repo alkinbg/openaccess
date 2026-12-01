@@ -1,33 +1,29 @@
-# Roadmap
+# OpenAccess delivery roadmap
 
-## M0 — Foundation
+Work in bounded phases. Each tracking issue defines a deliverable and acceptance criteria. The maintainer authorizes the next phase after reviewing the current phase's evidence. Do not wait for approval of routine implementation decisions within an authorized phase.
 
-- [ ] Check working name and brand availability; agree license and governance.
-- [ ] Audit OSM coverage and choose a bounded pilot area in Ruse.
-- [ ] Invite local accessibility advocates and users to discuss needs; obtain informed consent for testing.
-- [ ] Review UX wireframes and data quality rules.
-- [ ] Bootstrap Symfony, PostGIS, CI and a local development environment.
+| Phase | Deliverable | Tracking |
+| --- | --- | --- |
+| 0 | Foundation and mission | [PR #1](https://github.com/alkinbg/openaccess/pull/1) (merged) |
+| 1 | Engineering foundation: Symfony, local PostGIS, tests and CI | [#2](https://github.com/alkinbg/openaccess/issues/2) |
+| 2 | Visual identity and inclusive UX | [#3](https://github.com/alkinbg/openaccess/issues/3) |
+| 3 | Geographic intelligence: Ruse data audit and reproducible import | [#4](https://github.com/alkinbg/openaccess/issues/4) |
+| 4 | Read-only accessibility map and text/list alternative | [#5](https://github.com/alkinbg/openaccess/issues/5) |
+| 5 | Community reporting, evidence and moderation | [#6](https://github.com/alkinbg/openaccess/issues/6) |
+| 6 | Routing experiment, profile constraints and uncertainty | [#7](https://github.com/alkinbg/openaccess/issues/7) |
+| 7 | Consenting users, field validation and beta safety gates | [#8](https://github.com/alkinbg/openaccess/issues/8) |
+| 8 | Public beta, approved hosting and operations | [#9](https://github.com/alkinbg/openaccess/issues/9) |
+| 9 | Expansion and interoperability after pilot evidence | [#10](https://github.com/alkinbg/openaccess/issues/10) |
 
-## M1 — Read-only map
+## Definition of done
 
-Acceptance: import a reproducible snapshot; show pilot boundaries, known attributes and unknown coverage; provide attribution and accessible non-map search/list view; pass import and map API tests.
+1. Every required acceptance criterion has evidence (passing tests, reviewed documentation or verified manual result).
+2. Changes are scoped to the phase, reviewed and delivered through a PR. No unreported blockers or fabricated results.
+3. Document security, accessibility, data-quality and migration implications as applicable.
+4. Stop at the phase boundary. Open issues that need real-world evidence remain open until validated.
 
-## M2 — Observations and community
+Parallel preparation: conversations with accessibility advocates and potential pilot participants should begin early; the working name is provisional pending clearance. No personal data collection, paid resources or public release until the appropriate gates and approval are in place.
 
-Acceptance: authenticated submissions, optional evidence photo, validation and moderation; append-only observations and corrections; public reports contain no unnecessary personal data; temporary obstacles can be rechecked.
+## Pilot targets (not forecasts)
 
-## M3 — Routing experiment
-
-Acceptance: deterministic route fixtures; compare candidate engines; test directional constraints and unknown policy. Start with a manually checked pilot graph. Do not publish live directions until release gates in data-quality.md pass.
-
-## M4 — Pilot beta
-
-Acceptance: consent-based usability tests, feedback and correction workflow, verified attribution and privacy notice, operational monitoring and documented limitations.
-
-## M5 — Expansion
-
-Evaluate interoperable export, additional cities, municipal reporting and further accessibility profiles only after the pilot demonstrates value.
-
-## Initial target (not a forecast)
-
-10 km of inspected infrastructure, 20 contributors and 10 pilot participants. Track evidence coverage, correction turnaround and voluntarily reported journey outcomes. Avoid tracking individual journeys by default.
+10 km of inspected infrastructure, 20 contributors and 10 pilot participants. Track evidence coverage, correction turnaround and voluntarily reported journey outcomes. Avoid tracking individual journeys by default. These targets may change after consultation with participants.

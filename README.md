@@ -6,7 +6,7 @@ OpenAccess is an early-stage, open-source initiative to make pedestrian accessib
 
 ## Project status
 
-Foundation / pre-alpha. No live map or routing service exists yet. Do not rely on this repository for travel decisions. OpenAccess is a working name pending clearance.
+Pre-alpha. The engineering foundation is in development. No live map or routing service exists yet. Do not rely on this repository for travel decisions. OpenAccess is a working name pending clearance.
 
 ## First release goals
 
@@ -18,6 +18,8 @@ Foundation / pre-alpha. No live map or routing service exists yet. Do not rely o
 ## Start here
 
 - [Manifesto](MANIFESTO.md)
+- [Local development](docs/development.md)
+- [Hosting strategy](docs/hosting.md)
 - [Architecture](docs/architecture.md)
 - [Pilot and roadmap](docs/roadmap.md)
 - [Data quality and safety](docs/data-quality.md)

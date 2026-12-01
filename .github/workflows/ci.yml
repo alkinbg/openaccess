@@ -1,0 +1,37 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure development container ownership
+        run: |
+          echo "OPENACCESS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "OPENACCESS_GID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Build development image
+        run: docker compose build app
+      - name: Install dependencies
+        run: docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
+      - name: Start PostGIS
+        run: docker compose up -d --wait db
+      - name: Verify
+        run: docker compose run --rm app sh scripts/verify.sh
+      - name: Retain dependency lock during bootstrap
+        if: always() && hashFiles('composer.lock') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+          retention-days: 7
+      - name: Stop services
+        if: always()
+        run: docker compose down
