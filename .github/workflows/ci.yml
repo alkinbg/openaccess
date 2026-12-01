@@ -35,11 +35,7 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Tools -p 'test_*.py'
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
-      - name: Report pending real pilot evidence
-        if: hashFiles('research/data/ruse-centre-v1.json') == ''
-        run: echo 'Real pilot import pending. Phase 3 cannot be accepted until the snapshot is present and the import is verified.'
       - name: Verify the archived real pilot snapshot and repeat PostGIS import
-        if: hashFiles('research/data/ruse-centre-v1.json') != ''
         run: |
           (cd research/data && sha256sum --check SHA256SUMS)
           mkdir -p var/geography

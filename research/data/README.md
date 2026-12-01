@@ -4,9 +4,9 @@ Geographic data © OpenStreetMap contributors. The derived geographic database i
 
 This directory records the independently extracted pilot evidence from the maintainer-supplied public Geofabrik file. The source PBF header reports 2026-11-30 21:26:17 UTC. The source SHA-256 and exact filtered snapshot SHA-256 are in manifest.json. The provider MD5 was not supplied. The independent extractor used a local read-only protobuf parser and retained full node reference lists; it is not evidence that the preferred Osmium binary workflow ran.
 
-Expected snapshot: `ruse-centre-v1.json` (291610 bytes). The full local snapshot was verified for unique IDs, all references, allowlisted tags and SHA-256. The GitHub connector cannot directly transfer a local artifact; the maintainer can upload the exact JSON to this directory. The checked-in SHA256SUMS verifies the bytes before import. Do not edit or reformat the JSON.
+Expected snapshot: `ruse-centre-v1.json` (291610 bytes). The full local snapshot was verified for unique IDs, all references, allowlisted tags and SHA-256. The snapshot has been transferred byte-for-byte; the Git blob ID was compared with the original local file (3a13f8869a1498b5827aacbc2ca051b20ed69a28). The checked-in SHA256SUMS verifies the bytes before import. Do not edit or reformat the JSON.
 
-When the JSON exists, CI imports it twice into a disposable PostGIS database, compares the outputs and checks the audit against independent-audit.json (metres tolerance 0.05 m). Until the JSON is committed and that check passes, Phase 3 remains open. Missing data is not a successful import. No real navigation, accessibility certification or production deployment is implied.
+CI requires the archived JSON and imports it twice into a disposable PostGIS database, compares the outputs and checks the audit against independent-audit.json (metres tolerance 0.05 m). Phase 3 remains open until the mandatory real-data check passes. Missing data is not a successful import. No real navigation, accessibility certification or production deployment is implied.
 
 ## Independent coverage results
 

@@ -53,4 +53,4 @@ Record provider URL, capture time and ODbL notice alongside these files. Publish
 
 ## Actual pilot evidence (2026-11-30)
 
-The maintainer supplied the regional PBF. Independent local extraction and WGS84 audit succeeded; see [data/README.md](data/README.md), source manifest and independent audit. This is separate from the failed online capture and does not establish an executed Osmium workflow. The archived full snapshot must be committed with its original bytes; CI must pass actual repeat PostGIS import and the independent audit comparison before accepting Phase 3.
+The maintainer supplied the regional PBF. Independent local extraction and WGS84 audit succeeded; see [data/README.md](data/README.md), source manifest and independent audit. This is separate from the failed online capture and does not establish an executed Osmium workflow. The archived snapshot is committed with its original bytes, verified by Git blob ID and SHA-256. CI must pass actual repeat PostGIS import and the independent audit comparison before accepting Phase 3.
