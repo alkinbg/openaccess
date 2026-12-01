@@ -31,6 +31,8 @@ jobs:
         run: |
           docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=test
           docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=test
+      - name: Test offline extraction converter (no network or real data)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Tools -p 'test_*.py'
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
       - name: Smoke-test the development web server

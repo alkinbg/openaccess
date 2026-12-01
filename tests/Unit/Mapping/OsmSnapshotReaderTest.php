@@ -66,6 +66,20 @@ final class OsmSnapshotReaderTest extends TestCase
         }
     }
 
+
+    public function testRegionalPbfSourceMethodIsPreserved(): void
+    {
+        $data = json_decode(self::fixture(), true, flags: JSON_THROW_ON_ERROR);
+        $data['osm3s']['copyright'] = 'OpenStreetMap contributors — https://www.openstreetmap.org/copyright — ODbL-1.0';
+        $data['osm3s']['source_method'] = 'geofabrik-pbf';
+        $snapshot = (new OsmSnapshotReader())->decode(json_encode($data, JSON_THROW_ON_ERROR));
+        self::assertSame('geofabrik-pbf', $snapshot->sourceMethod);
+
+        $data['osm3s']['source_method'] = 'unrecognized';
+        $this->expectException(InvalidArgumentException::class);
+        (new OsmSnapshotReader())->decode(json_encode($data, JSON_THROW_ON_ERROR));
+    }
+
     private static function fixture(): string
     {
         return (string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/Mapping/synthetic-overpass.json');

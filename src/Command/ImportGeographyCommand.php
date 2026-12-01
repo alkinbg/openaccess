@@ -17,7 +17,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsCommand(name: 'app:geo:import', description: 'Import and audit a bounded local Overpass snapshot')]
+#[AsCommand(name: 'app:geo:import', description: 'Import and audit a bounded local OSM snapshot')]
 final class ImportGeographyCommand extends Command
 {
     public function __construct(
@@ -31,7 +31,7 @@ final class ImportGeographyCommand extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('snapshot', InputArgument::REQUIRED, 'Local Overpass JSON file')
+        $this->addArgument('snapshot', InputArgument::REQUIRED, 'Local OSM snapshot JSON file')
             ->addOption('fixture', null, InputOption::VALUE_NONE, 'Explicitly import synthetic test data');
     }
 
@@ -40,11 +40,14 @@ final class ImportGeographyCommand extends Command
         try {
             $fixture = (bool) $input->getOption('fixture');
             $snapshot = $this->reader->read((string) $input->getArgument('snapshot'), $fixture);
-            $queryHash = $fixture
-                ? hash('sha256', 'openaccess synthetic fixture v1')
-                : hash_file('sha256', $this->projectDir.'/'.PilotArea::QUERY);
+            $queryHash = match ($snapshot->sourceMethod) {
+                'fixture' => hash('sha256', 'openaccess synthetic fixture v1'),
+                'overpass' => hash_file('sha256', $this->projectDir.'/'.PilotArea::QUERY),
+                'geofabrik-pbf' => hash_file('sha256', $this->projectDir.'/research/ruse-pbf-extraction.json'),
+                default => throw new InvalidArgumentException('Unsupported snapshot source method.'),
+            };
             if ($queryHash === false) {
-                throw new InvalidArgumentException('Pilot query file is unavailable.');
+                throw new InvalidArgumentException('Pilot extraction specification is unavailable.');
             }
 
             $id = $this->importer->import($snapshot, $queryHash);

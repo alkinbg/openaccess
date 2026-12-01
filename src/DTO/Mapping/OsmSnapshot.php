@@ -16,6 +16,7 @@ final readonly class OsmSnapshot
         public bool $fixture,
         public array $nodes,
         public array $ways,
+        public string $sourceMethod = 'overpass',
     ) {
     }
 }

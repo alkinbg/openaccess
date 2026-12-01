@@ -1,0 +1,20 @@
+{
+  "revision": 1,
+  "area_key": "ruse-centre-v1",
+  "bbox": [
+    25.948,
+    43.844,
+    25.961,
+    43.853
+  ],
+  "strategy": "complete_ways",
+  "relations": false,
+  "expressions": [
+    "w/highway",
+    "n/highway=crossing",
+    "n/kerb",
+    "n/kerb:height",
+    "n/barrier"
+  ],
+  "source_method": "geofabrik-pbf"
+}

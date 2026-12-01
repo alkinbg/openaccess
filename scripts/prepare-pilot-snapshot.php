@@ -28,6 +28,7 @@ $data = json_encode([
     'generator' => 'OpenAccess allowlisted research snapshot v1',
     'osm3s' => [
         'timestamp_osm_base' => $snapshot->sourceBaseAt,
+        'source_method' => $snapshot->sourceMethod,
         'copyright' => '© OpenStreetMap contributors — https://www.openstreetmap.org/copyright — ODbL-1.0',
     ],
     'elements' => $elements,
@@ -48,6 +49,7 @@ echo json_encode([
     'raw_source_sha256' => $snapshot->sha256,
     'filtered_source_sha256' => hash('sha256', $data),
     'source_base_at' => $snapshot->sourceBaseAt,
+    'source_method' => $snapshot->sourceMethod,
     'filter_revision' => 1,
     'source_license' => 'ODbL-1.0',
     'attribution' => '© OpenStreetMap contributors — https://www.openstreetmap.org/copyright',

@@ -15,7 +15,7 @@ sha256sum research/ruse-coverage.overpassql var/geography/ruse-centre-v1.json
 docker compose run --rm app php bin/console app:geo:import var/geography/ruse-centre-v1.json --env=prod --no-debug > var/geography/audit.json
 ```
 
-The example uses a local development database and prod-mode console only to reduce debug output; it is not a production deployment. The import CLI expects the exact query in this directory; archive the original query, response, capture timestamp and SHA-256 together. The reader rejects partial/error replies, missing node references, duplicate IDs and invalid coordinates. Import accepts local files only, not URLs. Explicitly identify synthetic fixtures with --fixture; they are rejected as real OSM data.
+The example uses a local development database and prod-mode console only to reduce debug output; it is not a production deployment. The import CLI hashes the checked-in extraction specification appropriate to the source method (Overpass query or PBF specification); archive the original query, response, capture timestamp and SHA-256 together. The reader rejects partial/error replies, missing node references, duplicate IDs and invalid coordinates. Import accepts local files only, not URLs. Explicitly identify synthetic fixtures with --fixture; they are rejected as real OSM data.
 
 The audit is generated from stored geometry and attributes. A snapshot timestamp describes the source database, not the age of an individual observation. Footway, pedestrian, path and steps are **candidate** linear ways, not a promise of passability. Other highway ways are context. No sidewalk geometry is invented from road tags. Area=yes ways are retained as source records, not converted to edges. Full selected way records may extend outside the rectangle; only segments whose endpoints are inside are counted. There is no crossing inference, grade separation inference or snapping of different node IDs.
 
@@ -33,4 +33,20 @@ The first public Overpass request returned HTTP 502 (https://github.com/alkinbg/
 
 For reproducible sharing, `php scripts/prepare-pilot-snapshot.php raw.json new-filtered.json > source-manifest.json` creates an allowlisted derived snapshot containing source IDs, coordinates, ordered way references and relevant raw tags, with ODbL attribution. It records both raw and filtered SHA-256 digests and the source database timestamp. Import and audit the filtered file; retain the exact query, selected provider, capture time, manifest and filtered data together. The original source response is not redistributed by this workflow. The filtered snapshot is ODbL, separate from software licensing.
 
-Live coverage remains unverified until a successful capture and stored audit are linked here. For an offline alternative, evaluate the Bulgaria PBF extract from https://download.geofabrik.de/europe/bulgaria.html with a bounded local extraction preserving source node references, source timestamps, hashes and ODbL provenance. This alternative has not yet been implemented or tested.
+Live coverage remains unverified until a successful capture and stored audit are linked here. The alternative offline path is implemented below; actual pilot coverage still requires an executed capture.
+
+## Offline regional PBF preparation
+
+Use a publicly distributed Geofabrik Bulgaria extract (https://download.geofabrik.de/europe/bulgaria.html), not an internal full-metadata download. Prefer a retained dated extract and keep the exact provider URL, provider checksum when available, download time and local SHA-256. Install osmium-tool and Python 3.11+ on the research machine, not in the application image. Official Ubuntu 24.04 osmium-tool 1.16.0 and complete_ways, tags-filter, fileinfo and check-refs options were checked. Python uses only its standard library.
+
+With the downloaded file at var/geography/bulgaria.osm.pbf and the development database migrated:
+
+```sh
+python3 scripts/extract-ruse-pbf.py var/geography/bulgaria.osm.pbf var/geography/pbf-capture
+mkdir -p var/geography/evidence
+cp var/geography/pbf-capture/pbf-manifest.json var/geography/pbf-capture/extraction-spec.json var/geography/evidence/
+docker compose run --rm --no-deps app php scripts/prepare-pilot-snapshot.php var/geography/pbf-capture/raw.json var/geography/evidence/ruse-centre-v1.json > var/geography/evidence/source-manifest.json
+docker compose run --rm app php bin/console app:geo:import var/geography/evidence/ruse-centre-v1.json --env=prod --no-debug > var/geography/evidence/audit.json
+```
+
+Record provider URL, capture time and ODbL notice alongside these files. Publish only the allowlisted derived snapshot and provenance/audit files; do not redistribute the regional PBF or raw intermediate JSON through CI. The extraction specification is fixed and its digest is stored in the existing query_sha256 column (the name now denotes a source-specification hash, not necessarily an Overpass query). The original PBF replication timestamp is required; download time is not a substitute. Raw source node IDs and ordered references are preserved by complete_ways; no snapping, invented geometry or accessibility inference. All normal CI checks remain offline with respect to map providers. Do not retry external downloads automatically.
