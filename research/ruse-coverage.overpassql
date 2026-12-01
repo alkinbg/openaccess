@@ -1,12 +1,11 @@
-[out:json][timeout:90];
-{{geocodeArea:Ruse, Bulgaria}}->.city;
+[out:json][timeout:60][maxsize:67108864];
+way["highway"](43.844,25.948,43.853,25.961)->.roads;
 (
-  way["highway"~"^(footway|pedestrian|steps|path)$"](area.city);
-  way["sidewalk"](area.city);
-  nwr["kerb"](area.city);
-  nwr["wheelchair"](area.city);
-  way["incline"](area.city);
-  way["ramp"](area.city);
-  node["highway"="crossing"](area.city);
+  .roads;
+  node(w.roads);
+  node["highway"="crossing"](43.844,25.948,43.853,25.961);
+  node["kerb"](43.844,25.948,43.853,25.961);
+  node["kerb:height"](43.844,25.948,43.853,25.961);
+  node["barrier"](43.844,25.948,43.853,25.961);
 );
-out geom;
+out body qt;

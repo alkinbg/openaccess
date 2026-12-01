@@ -1,0 +1,168 @@
+{
+  "version": 0.6,
+  "generator": "OpenAccess synthetic fixture",
+  "osm3s": {
+    "timestamp_osm_base": "2026-01-01T00:00:00Z",
+    "copyright": "Synthetic OpenAccess fixture"
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 1,
+      "lat": 43.847,
+      "lon": 25.951
+    },
+    {
+      "type": "node",
+      "id": 2,
+      "lat": 43.847,
+      "lon": 25.952,
+      "tags": {
+        "highway": "crossing",
+        "kerb": "lowered"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3,
+      "lat": 43.848,
+      "lon": 25.952
+    },
+    {
+      "type": "node",
+      "id": 4,
+      "lat": 43.847,
+      "lon": 25.952
+    },
+    {
+      "type": "node",
+      "id": 5,
+      "lat": 43.847,
+      "lon": 25.953
+    },
+    {
+      "type": "node",
+      "id": 6,
+      "lat": 43.848,
+      "lon": 25.953
+    },
+    {
+      "type": "node",
+      "id": 7,
+      "lat": 43.846,
+      "lon": 25.951
+    },
+    {
+      "type": "node",
+      "id": 8,
+      "lat": 43.854,
+      "lon": 25.952
+    },
+    {
+      "type": "node",
+      "id": 9,
+      "lat": 43.847,
+      "lon": 25.951
+    },
+    {
+      "type": "way",
+      "id": 101,
+      "nodes": [
+        1,
+        2,
+        3
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones",
+        "width": "1.2",
+        "incline": "-4%"
+      }
+    },
+    {
+      "type": "way",
+      "id": 102,
+      "nodes": [
+        2,
+        1
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 103,
+      "nodes": [
+        4,
+        5
+      ],
+      "tags": {
+        "highway": "path",
+        "surface": "unknown",
+        "incline": "up",
+        "foot": "private"
+      }
+    },
+    {
+      "type": "way",
+      "id": 104,
+      "nodes": [
+        5,
+        6
+      ],
+      "tags": {
+        "highway": "steps",
+        "surface": "concrete"
+      }
+    },
+    {
+      "type": "way",
+      "id": 105,
+      "nodes": [
+        1,
+        7
+      ],
+      "tags": {
+        "highway": "residential",
+        "sidewalk": "both"
+      }
+    },
+    {
+      "type": "way",
+      "id": 106,
+      "nodes": [
+        1,
+        2,
+        3,
+        1
+      ],
+      "tags": {
+        "highway": "pedestrian",
+        "area": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 107,
+      "nodes": [
+        3,
+        8
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 108,
+      "nodes": [
+        1,
+        9
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    }
+  ]
+}

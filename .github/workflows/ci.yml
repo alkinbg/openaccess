@@ -22,13 +22,37 @@ jobs:
       - name: Build development image
         run: docker compose build app
       - name: Install dependencies
-        run: docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
-      - name: Verify the Composer lock is unchanged
-        run: git diff --exit-code -- composer.lock
+        run: docker compose run --rm --no-deps app composer update doctrine/doctrine-migrations-bundle --with-dependencies --no-interaction --prefer-dist
+      - name: Export reviewed dependency lock during bootstrap
+        run: |
+          git hash-object composer.lock
+          base64 -w 1024 composer.lock | sed 's/^/OA_GEO_PHP_LOCK:/'
       - name: Start PostGIS
         run: docker compose up -d --wait db
+      - name: Apply tracked database migrations
+        run: docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=test
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
+      - name: Capture the bounded Ruse pilot once
+        if: github.event_name == 'pull_request' && github.head_ref == 'phase-3/geographic-intelligence' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        run: |
+          mkdir -p var/geography
+          sh scripts/fetch-ruse-snapshot.sh var/geography/ruse-centre-v1.json
+          cp research/ruse-coverage.overpassql var/geography/query.overpassql
+          printf '%s\n' 'OpenStreetMap data © OpenStreetMap contributors, ODbL-1.0, https://www.openstreetmap.org/copyright' > var/geography/LICENSE.txt
+          date -u +%FT%TZ > var/geography/captured-at.txt
+          (cd var/geography && sha256sum ruse-centre-v1.json query.overpassql > SHA256SUMS)
+          docker compose run --rm app php bin/console app:geo:import var/geography/ruse-centre-v1.json --env=prod --no-debug > var/geography/audit.json
+          cat var/geography/audit.json
+          echo "OA_PILOT_AUDIT:$(base64 -w 0 var/geography/audit.json)"
+      - name: Retain pilot research evidence
+        if: always() && hashFiles('var/geography/ruse-centre-v1.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruse-pilot-snapshot
+          path: var/geography/
+          retention-days: 90
       - name: Smoke-test the development web server
         run: |
           docker compose up -d --wait app

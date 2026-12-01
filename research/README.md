@@ -1,7 +1,30 @@
-# Pilot research
+# Ruse pilot data
 
-Run ruse-coverage.overpassql in https://overpass-turbo.eu/ after checking that the resolved boundary is the intended city (not a province). For repeatable analysis, save the boundary ID, query, extract date and source. This query is exploratory and has not been executed or validated against live data.
+Phase 3 defines **ruse-centre-v1**, a fixed, approximately 1 km by 1 km research rectangle around central Ruse:
+south 43.844, west 25.948, north 43.853, east 25.961 (WGS84). It is not a municipal boundary or proof of coverage. Field visits may refine future pilot boundaries.
 
-Audit separately mapped sidewalks and sidewalks recorded as road tags; crossings, kerbs, width, surface, smoothness, incline, stairs and ramps; topology and connections. Measure mapped length and per-attribute coverage separately; do not infer missing values or double-count overlapping ways. Manually inspect representative segments and compare with local observations.
+The query in ruse-coverage.overpassql requests highway ways, their ordered node references and relevant crossing/kerb/barrier nodes. It uses no Overpass Turbo macros and no editor metadata. It is intentionally bounded; do not make a public Overpass query per end-user request, run it on a timer, or use it for bulk country imports.
 
-Reference projects: https://www.openstreetmap.org/copyright ; https://openrouteservice.org/ ; https://projectsidewalk.org/ ; https://www.opensidewalks.com/ ; https://www.w3.org/TR/WCAG22/ . Verify current API capabilities, data licenses, name availability and pilot partners before implementation decisions are finalized.
+## Capture and audit
+
+From the project directory after local setup and migrations:
+
+```sh
+sh scripts/fetch-ruse-snapshot.sh var/geography/ruse-centre-v1.json
+sha256sum research/ruse-coverage.overpassql var/geography/ruse-centre-v1.json
+docker compose run --rm app php bin/console app:geo:import var/geography/ruse-centre-v1.json --env=prod --no-debug > var/geography/audit.json
+```
+
+The example uses a local development database and prod-mode console only to reduce debug output; it is not a production deployment. The import CLI expects the exact query in this directory; archive the original query, response, capture timestamp and SHA-256 together. The reader rejects partial/error replies, missing node references, duplicate IDs and invalid coordinates. Import accepts local files only, not URLs. Explicitly identify synthetic fixtures with --fixture; they are rejected as real OSM data.
+
+The audit is generated from stored geometry and attributes. A snapshot timestamp describes the source database, not the age of an individual observation. Footway, pedestrian, path and steps are **candidate** linear ways, not a promise of passability. Other highway ways are context. No sidewalk geometry is invented from road tags. Area=yes ways are retained as source records, not converted to edges. Full selected way records may extend outside the rectangle; only segments whose endpoints are inside are counted. There is no crossing inference, grade separation inference or snapping of different node IDs.
+
+## Data license
+
+OSM data and any derived geographic database are ODbL-1.0: © OpenStreetMap contributors, https://www.openstreetmap.org/copyright. The application code is AGPL-3.0. Keep data exports and notices separate from code. The source query and parser are code; the synthetic test fixture is generated test data and is not OSM data. No external map tiles are fetched. Do not mix independent citizen observations into the OSM database without a reviewed licensing policy.
+
+## Audit limitations
+
+Exact equal/reversed two-point candidate geometries are grouped only for length reporting; overlapping partial edges and different levels may still affect totals. Connectivity is undirected by shared source node ID and includes restricted ways; it is a topology diagnostic, not a route. Tag presence (excluding blank/unknown/unspecified) is not measured completeness. Width/incline/kerb strings remain raw; later phases will normalize units with explicit provenance and test invalid values. Counts cannot measure all real infrastructure; manually inspect a representative sample before pilot release.
+
+Live coverage remains unverified until a successful capture and stored audit are linked here.

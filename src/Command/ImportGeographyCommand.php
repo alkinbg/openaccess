@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Command;
+
+use App\Service\Mapping\GeographicAuditService;
+use App\Service\Mapping\OsmImportService;
+use App\Service\Mapping\OsmSnapshotReader;
+use App\Service\Mapping\PilotArea;
+use InvalidArgumentException;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+#[AsCommand(name: 'app:geo:import', description: 'Import and audit a bounded local Overpass snapshot')]
+final class ImportGeographyCommand extends Command
+{
+    public function __construct(
+        private readonly OsmSnapshotReader $reader,
+        private readonly OsmImportService $importer,
+        private readonly GeographicAuditService $audit,
+        #[Autowire('%kernel.project_dir%')] private readonly string $projectDir,
+    ) {
+        parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this->addArgument('snapshot', InputArgument::REQUIRED, 'Local Overpass JSON file')
+            ->addOption('fixture', null, InputOption::VALUE_NONE, 'Explicitly import synthetic test data');
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        try {
+            $fixture = (bool) $input->getOption('fixture');
+            $snapshot = $this->reader->read((string) $input->getArgument('snapshot'), $fixture);
+            $queryHash = $fixture
+                ? hash('sha256', 'openaccess synthetic fixture v1')
+                : hash_file('sha256', $this->projectDir.'/'.PilotArea::QUERY);
+            if ($queryHash === false) {
+                throw new InvalidArgumentException('Pilot query file is unavailable.');
+            }
+
+            $id = $this->importer->import($snapshot, $queryHash);
+            $output->writeln(json_encode($this->audit->audit($id), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), OutputInterface::OUTPUT_RAW);
+
+            return Command::SUCCESS;
+        } catch (InvalidArgumentException $exception) {
+            $output->writeln('Import rejected: '.$exception->getMessage(), OutputInterface::OUTPUT_RAW);
+
+            return Command::FAILURE;
+        }
+    }
+}
