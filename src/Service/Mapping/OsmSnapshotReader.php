@@ -51,7 +51,7 @@ final class OsmSnapshotReader
         }
 
         if (!is_array($data) || isset($data['remark']) || !is_array($data['osm3s'] ?? null)) {
-            throw new InvalidArgumentException('Expected a complete Overpass response without an error remark.');
+            throw new InvalidArgumentException('Expected a complete OSM snapshot without an error remark.');
         }
 
         $metadata = $data['osm3s'];
@@ -60,6 +60,11 @@ final class OsmSnapshotReader
             ? $copyright !== 'Synthetic OpenAccess fixture'
             : (!str_contains($copyright, 'openstreetmap.org') || !str_contains($copyright, 'ODbL')))) {
             throw new InvalidArgumentException('Source attribution does not match the selected source kind.');
+        }
+
+        $method = $metadata['source_method'] ?? ($fixture ? 'fixture' : 'overpass');
+        if (!is_string($method) || !in_array($method, $fixture ? ['fixture'] : ['overpass', 'geofabrik-pbf'], true)) {
+            throw new InvalidArgumentException('Unsupported snapshot source method.');
         }
 
         $timestamp = $metadata['timestamp_osm_base'] ?? null;
@@ -137,7 +142,7 @@ final class OsmSnapshotReader
             }
         }
 
-        return new OsmSnapshot(hash('sha256', $raw), $timestamp, $fixture, $nodes, $ways);
+        return new OsmSnapshot(hash('sha256', $raw), $timestamp, $fixture, $nodes, $ways, $method);
     }
 
     /** @return array<string, string> */

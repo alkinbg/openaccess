@@ -31,8 +31,26 @@ jobs:
         run: |
           docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=test
           docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=test
+      - name: Test offline extraction and audit verification (no external map requests)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Tools -p 'test_*.py'
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
+      - name: Verify the archived real pilot snapshot and repeat PostGIS import
+        run: |
+          (cd research/data && sha256sum --check SHA256SUMS)
+          mkdir -p var/geography
+          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --source-manifest=research/data/manifest.json --extraction-spec=research/data/extraction-spec.json --env=test --no-debug > var/geography/pilot-audit.json
+          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --source-manifest=research/data/manifest.json --extraction-spec=research/data/extraction-spec.json --env=test --no-debug > var/geography/pilot-audit-repeat.json
+          cmp var/geography/pilot-audit.json var/geography/pilot-audit-repeat.json
+          python3 scripts/verify-pilot-audit.py var/geography/pilot-audit.json
+          cat var/geography/pilot-audit.json
+      - name: Retain actual pilot audit
+        if: always() && hashFiles('var/geography/pilot-audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-pilot-audit
+          path: var/geography/pilot-audit.json
+          retention-days: 90
       - name: Smoke-test the development web server
         run: |
           docker compose up -d --wait app
