@@ -35,7 +35,7 @@
                 zoomControl: false, attributionControl: false,
                 scrollWheelZoom: false, zoomAnimation: false,
                 fadeAnimation: false, markerZoomAnimation: false,
-                maxZoom: 19, minZoom: 12, maxBounds: bounds.pad(0.5),
+                zoomSnap: 0.25, maxZoom: 19, minZoom: 12, maxBounds: bounds.pad(0.5),
                 maxBoundsViscosity: 1,
             });
             L.control.scale({ imperial: false, updateWhenIdle: true }).addTo(map);

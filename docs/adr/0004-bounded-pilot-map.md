@@ -30,3 +30,9 @@ Profiles overview, step-free and wheelchair provide raw-source screening only. M
 Test API, invalid inputs, profile classifications, real counts, keyboard and text fallback, local-only requests, renderer failure and mobile reflow. Screenshot review required. Maintain #13 and #16 before public release; real device/screen-reader and lived-experience tests are not replaced by automated axe checks. Stop before Phase 5.
 
 Use a persistent selected-feature panel below the map rather than transient map popups. Raw tags remain iterable arrays for Twig and JSON objects for API consumers. The map shows a metric scale, north-up orientation and clearly states that street names/building tiles are not included. Selection styling is not an accessibility rating.
+
+## Review corrections (2026-12-01)
+
+OSM purpose- and group-specific access values such as `customers`, `destination`, `delivery`, `agricultural`, `forestry`, `military`, and `permit` are reported limitations, not a categorical claim of inaccessible infrastructure. Explicit `foot` overrides general `access`; a positive wheelchair tag does not override access restrictions in this screening policy. See https://wiki.openstreetmap.org/wiki/Key:access. Regression tests exercise the actual customer-only point for every profile. Conditional/time-dependent restriction parsing remains out of scope; retain the raw tags and never promote unassessed data into compatibility.
+
+The first desktop screenshot showed unused map space caused by integer zoom snapping. Use Leaflet fractional `zoomSnap: 0.25` to fit the complete pilot more closely (https://leafletjs.com/reference-1.9.4.html). The mobile browser test previously selected a horizontal path whose SVG geometry box had zero height despite its painted stroke. Check the visible map, SVG and at least one visible vector while retaining the actual feature-count check and interaction/accessibility assertions.

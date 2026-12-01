@@ -24,7 +24,7 @@ final class MapEvidenceClassifier
         if (in_array('yes', $wheelchairValues, true) && in_array('no', $wheelchairValues, true)) {
             return ['state' => 'review', 'reason' => 'mixed-wheelchair'];
         }
-        if (in_array($foot, ['no', 'private'], true)) {
+        if (in_array($foot, ['no', 'private', 'customers', 'destination', 'delivery', 'agricultural', 'forestry', 'military', 'permit'], true)) {
             return ['state' => 'reported', 'reason' => 'restricted'];
         }
         if ($profile !== 'overview' && ($tags['highway'] ?? null) === 'steps') {

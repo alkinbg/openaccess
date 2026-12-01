@@ -43,6 +43,22 @@ final class PilotMapTest extends WebTestCase
         self::assertGreaterThan(0, count($subset['features']));
     }
 
+    public function testRealCustomerOnlyPointIsReportedAsRestrictedForEveryProfile(): void
+    {
+        $client = self::createClient();
+
+        foreach (['overview', 'step-free', 'wheelchair'] as $profile) {
+            $client->request('GET', '/api/v1/map/features?profile='.$profile);
+            self::assertResponseIsSuccessful();
+            $data = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+            $point = array_column($data['features'], 'properties', 'id')['n3138127430'];
+            self::assertSame('customers', $point['tags']['access']);
+            self::assertSame('yes', $point['tags']['wheelchair']);
+            self::assertSame('reported', $point['state']);
+            self::assertSame('restricted', $point['reason']);
+        }
+    }
+
     #[DataProvider('invalidQueries')]
     public function testInvalidQueriesAreRejected(string $query): void
     {

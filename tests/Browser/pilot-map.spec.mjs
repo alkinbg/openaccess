@@ -10,7 +10,11 @@ for (const [path, width] of [['/map', 1440], ['/bg/map', 320]]) {
         });
         await page.goto(path);
         await expect(page.locator('#pilot-map-ui')).toHaveAttribute('data-state', 'ready');
-        await expect(page.locator('#pilot-map .leaflet-overlay-pane path').first()).toBeVisible();
+        await expect(page.locator('#pilot-map')).toBeVisible();
+        await expect(page.locator('#pilot-map .leaflet-overlay-pane svg').first()).toBeVisible();
+        // A painted horizontal or vertical SVG path can have a zero-height/width
+        // geometry box. Test a visible vector rather than an arbitrary source ID.
+        await expect(page.locator('#pilot-map .leaflet-overlay-pane path:visible').first()).toBeVisible();
         expect(await page.locator('#pilot-map .leaflet-overlay-pane path').count()).toBeGreaterThan(1000);
         await expect(page.locator('.pilot-results > li')).toHaveCount(8);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

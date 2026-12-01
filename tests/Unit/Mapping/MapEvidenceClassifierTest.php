@@ -29,5 +29,13 @@ final class MapEvidenceClassifierTest extends TestCase
         yield ['pedestrian', ['foot' => 'private'], 'overview', 'reported', 'restricted'];
         yield ['pedestrian', ['access' => 'private', 'foot' => 'yes'], 'overview', 'unknown', 'unassessed'];
         yield ['point', ['kerb' => 'lowered'], 'wheelchair', 'unknown', 'unassessed'];
+
+        foreach (['overview', 'step-free', 'wheelchair'] as $profile) {
+            yield ['point', ['access' => 'customers', 'wheelchair' => 'yes'], $profile, 'reported', 'restricted'];
+            yield ['pedestrian', ['access' => 'destination'], $profile, 'reported', 'restricted'];
+            yield ['pedestrian', ['foot' => 'delivery'], $profile, 'reported', 'restricted'];
+            yield ['pedestrian', ['access' => 'customers', 'foot' => 'yes'], $profile, 'unknown', 'unassessed'];
+            yield ['pedestrian', ['access' => 'permissive'], $profile, 'unknown', 'unassessed'];
+        }
     }
 }
