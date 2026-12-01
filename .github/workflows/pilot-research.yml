@@ -3,21 +3,22 @@ on:
   workflow_dispatch:
     inputs:
       provider:
-        description: Public research endpoint (one request)
+        description: Offline regional extract (preferred) or one public Overpass request
         required: true
         type: choice
         options:
+          - geofabrik
           - private-coffee
           - main
-        default: private-coffee
+        default: geofabrik
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     env:
-      PROVIDER: ${{ inputs.provider || 'private-coffee' }}
+      PROVIDER: ${{ inputs.provider || 'geofabrik' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,11 +30,35 @@ jobs:
       - name: Fetch once for offline research
         run: |
           mkdir -p var/geography/capture var/geography/evidence
-          sh scripts/fetch-ruse-snapshot.sh var/geography/capture/raw.json "$PROVIDER"
           printf '%s\n' "$PROVIDER" > var/geography/evidence/provider.txt
           date -u +%FT%TZ > var/geography/evidence/captured-at.txt
-          cp research/ruse-coverage.overpassql var/geography/evidence/query.overpassql
           printf '%s\n' 'OpenStreetMap data © OpenStreetMap contributors, ODbL-1.0, https://www.openstreetmap.org/copyright' > var/geography/evidence/LICENSE.txt
+      - name: Capture Overpass snapshot
+        if: env.PROVIDER != 'geofabrik'
+        run: |
+          sh scripts/fetch-ruse-snapshot.sh var/geography/capture/raw.json "$PROVIDER"
+          cp research/ruse-coverage.overpassql var/geography/evidence/extraction-spec.overpassql
+      - name: Install research-only Osmium CLI
+        if: env.PROVIDER == 'geofabrik'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends osmium-tool
+          osmium --version
+      - name: Download one dated public Geofabrik extract and prepare the pilot
+        if: env.PROVIDER == 'geofabrik'
+        run: |
+          base='https://download.geofabrik.de/europe/bulgaria-261101.osm.pbf'
+          target='var/geography/capture/bulgaria.osm.pbf'
+          curl --fail --silent --show-error --location --proto '=https' --connect-timeout 15 --max-time 240 --max-filesize 536870912 "$base" -o "$target"
+          curl --fail --silent --show-error --location --proto '=https' --connect-timeout 15 --max-time 30 --max-filesize 4096 "$base.md5" -o "$target.md5"
+          expected=$(awk 'NR == 1 {print $1}' "$target.md5")
+          actual=$(md5sum "$target" | awk '{print $1}')
+          test "$expected" = "$actual"
+          printf '%s\n' "$base" > var/geography/evidence/provider-url.txt
+          printf '%s\n' "$actual" > var/geography/evidence/provider-md5.txt
+          python3 scripts/extract-ruse-pbf.py "$target" var/geography/pbf-capture
+          cp var/geography/pbf-capture/raw.json var/geography/capture/raw.json
+          cp var/geography/pbf-capture/pbf-manifest.json var/geography/pbf-capture/extraction-spec.json var/geography/evidence/
       - name: Build and install locked application
         run: |
           docker compose build app
@@ -54,7 +79,7 @@ jobs:
           cmp var/geography/evidence/audit.json var/geography/audit-repeat.json
           cat var/geography/evidence/audit.json
           gzip -n -c var/geography/evidence/ruse-centre-v1.json > var/geography/evidence/ruse-centre-v1.json.gz
-          (cd var/geography/evidence && sha256sum ruse-centre-v1.json ruse-centre-v1.json.gz query.overpassql source-manifest.json audit.json > SHA256SUMS)
+          (cd var/geography/evidence && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS SHA256SUMS)
       - name: Retain pilot research evidence (ODbL)
         uses: actions/upload-artifact@v4
         with:
