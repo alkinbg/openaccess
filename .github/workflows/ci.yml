@@ -17,21 +17,18 @@ jobs:
         run: |
           echo "OPENACCESS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "OPENACCESS_GID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Require committed dependency lock
+        run: git ls-files --error-unmatch composer.lock
       - name: Build development image
         run: docker compose build app
       - name: Install dependencies
         run: docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
+      - name: Verify the dependency lock is unchanged
+        run: git diff --exit-code -- composer.lock
       - name: Start PostGIS
         run: docker compose up -d --wait db
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
-      - name: Retain dependency lock during bootstrap
-        if: always() && hashFiles('composer.lock') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: composer-lock
-          path: composer.lock
-          retention-days: 7
       - name: Stop services
         if: always()
         run: docker compose down

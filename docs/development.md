@@ -30,7 +30,7 @@ Stop with `docker compose down`. Database volumes are retained; do not use `down
 
 ## Dependency lock
 
-The initial dependency lock must be resolved using Composer, reviewed, and committed before Phase 1 is complete. Until then the first install resolves package versions and produces composer.lock; it is not a reproducible installation yet. CI retains the resolved lock as an artifact during bootstrap. Subsequent installs must use the committed lock; dependency updates belong in separate PRs.
+The committed composer.lock is the dependency contract. Use `composer install`; do not run `composer update` as part of normal setup or CI. Dependency updates belong in separate PRs with a new lock, audit and tests. The original lock was resolved using the successful [bootstrap CI run](https://github.com/alkinbg/openaccess/actions/runs/46637516373).
 
 ## Native setup
 
