@@ -52,6 +52,10 @@ final readonly class GeographicAuditService
             FROM geo_node n JOIN geo_snapshot s ON s.id = n.snapshot_id
             WHERE n.snapshot_id = :id AND ST_Covers(s.bounds, n.geom)
             SQL, $params);
+        $allNodes = (int) $this->connection->fetchOne(
+            'SELECT COUNT(*) FROM geo_node WHERE snapshot_id = :id',
+            $params,
+        );
         $allLinearEdges = (int) $this->connection->fetchOne(
             'SELECT COUNT(*) FROM geo_segment WHERE snapshot_id = :id',
             $params,
@@ -144,6 +148,7 @@ final readonly class GeographicAuditService
             'snapshot' => $snapshot,
             'ways' => array_map('intval', $wayCounts),
             'nodes' => array_map('intval', $nodeCounts),
+            'all_nodes' => $allNodes,
             'all_linear_edges' => $allLinearEdges,
             'pedestrian_candidates' => [
                 'source_edges' => $edgeCount,

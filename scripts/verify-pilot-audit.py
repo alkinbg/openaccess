@@ -25,19 +25,10 @@ def compare(expected, actual, path):
         raise ValueError(f"{path}: expected {expected}, got {actual}")
 
 
-def compare_audit(expected, actual, snapshot):
-    compare(snapshot, actual["snapshot"], "snapshot")
-    for section in ("ways", "nodes", "all_linear_edges", "pedestrian_candidates"):
-        compare(expected[section], actual[section], section)
-
-
-def main():
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: verify-pilot-audit.py postgis-audit.json")
-    manifest = read(DATA / "manifest.json")
-    expected = read(DATA / "independent-audit.json")
-    actual = read(Path(sys.argv[1]))
-    spec_digest = hashlib.sha256((ROOT / "research/ruse-pbf-extraction.json").read_bytes()).hexdigest()
+def compare_audit(expected, actual, manifest, spec_digest):
+    # Independent evidence must describe the same archived bytes and source date.
+    compare(expected["snapshot_sha256"], manifest["snapshot_sha256"], "evidence.snapshot_sha256")
+    compare(expected["source_base_at"], manifest["source_base_at"], "evidence.source_base_at")
     snapshot = {
         "area_key": "ruse-centre-v1",
         "source_kind": "osm",
@@ -52,7 +43,24 @@ def main():
         "east": manifest["bbox"][2],
         "north": manifest["bbox"][3],
     }
-    compare_audit(expected, actual, snapshot)
+    compare(snapshot, actual["snapshot"], "snapshot")
+    compare(manifest["node_count"], actual["all_nodes"], "all_nodes")
+    compare(manifest["way_count"], actual["ways"]["all_ways"], "manifest.way_count")
+    for section in ("ways", "nodes", "all_linear_edges", "pedestrian_candidates"):
+        compare(expected[section], actual[section], section)
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: verify-pilot-audit.py postgis-audit.json")
+    manifest = read(DATA / "manifest.json")
+    expected = read(DATA / "independent-audit.json")
+    actual = read(Path(sys.argv[1]))
+    # Verify the archive itself as well as the imported snapshot's reported hash.
+    archive_digest = hashlib.sha256((DATA / "ruse-centre-v1.json").read_bytes()).hexdigest()
+    compare(manifest["snapshot_sha256"], archive_digest, "archive.snapshot_sha256")
+    spec_digest = hashlib.sha256((ROOT / "research/ruse-pbf-extraction.json").read_bytes()).hexdigest()
+    compare_audit(expected, actual, manifest, spec_digest)
     print("Actual PostGIS audit matches independent WGS84 pilot evidence.")
 
 
