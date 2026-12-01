@@ -50,3 +50,7 @@ docker compose run --rm app php bin/console app:geo:import var/geography/evidenc
 ```
 
 Record provider URL, capture time and ODbL notice alongside these files. Publish only the allowlisted derived snapshot and provenance/audit files; do not redistribute the regional PBF or raw intermediate JSON through CI. The extraction specification is fixed and its digest is stored in the existing query_sha256 column (the name now denotes a source-specification hash, not necessarily an Overpass query). The original PBF replication timestamp is required; download time is not a substitute. Raw source node IDs and ordered references are preserved by complete_ways; no snapping, invented geometry or accessibility inference. All normal CI checks remain offline with respect to map providers. Do not retry external downloads automatically.
+
+## Actual pilot evidence (2026-11-30)
+
+The maintainer supplied the regional PBF. Independent local extraction and WGS84 audit succeeded; see [data/README.md](data/README.md), source manifest and independent audit. This is separate from the failed online capture and does not establish an executed Osmium workflow. The archived full snapshot must be committed with its original bytes; CI must pass actual repeat PostGIS import and the independent audit comparison before accepting Phase 3.

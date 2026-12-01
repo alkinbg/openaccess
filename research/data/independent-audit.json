@@ -1,0 +1,90 @@
+{
+  "method": "Independent local audit of uploaded PBF-derived snapshot using WGS84 geodesics (pyproj); not a PostGIS import result",
+  "source_base_at": "2026-11-30T21:26:17Z",
+  "snapshot_sha256": "06c7fde49bba480081e2f98df52b7ec3efadf1c0faa5aa009e4941ddd9f32435",
+  "ways": {
+    "all_ways": 607,
+    "pedestrian_ways": 322,
+    "area_ways": 15,
+    "road_context_ways": 270,
+    "road_ways_with_sidewalk_tag": 33
+  },
+  "nodes": {
+    "nodes_inside": 2093,
+    "crossing_nodes": 55,
+    "kerb_tagged_nodes": 4,
+    "wheelchair_tagged_nodes": 6,
+    "barrier_tagged_nodes": 9
+  },
+  "all_linear_edges": 2111,
+  "skipped_outside_edges": 437,
+  "skipped_zero_length_edges": 0,
+  "pedestrian_candidates": {
+    "source_edges": 1036,
+    "source_edge_metres": 12268.531,
+    "distinct_geometries": 1036,
+    "distinct_geometry_metres": 12268.531,
+    "duplicate_geometry_groups": 0,
+    "duplicate_geometry_edges": 0,
+    "step_edges": 28,
+    "connected_components_by_node_id": 30,
+    "largest_component_nodes": 447,
+    "candidate_endpoint_nodes": 975,
+    "tag_presence_by_source_edge": {
+      "surface": {
+        "tagged_edges": 573,
+        "tagged_metres": 7414.228,
+        "edge_percent": 55.31
+      },
+      "smoothness": {
+        "tagged_edges": 33,
+        "tagged_metres": 853.53,
+        "edge_percent": 3.19
+      },
+      "width": {
+        "tagged_edges": 2,
+        "tagged_metres": 10.889,
+        "edge_percent": 0.19
+      },
+      "incline": {
+        "tagged_edges": 16,
+        "tagged_metres": 116.28,
+        "edge_percent": 1.54
+      },
+      "wheelchair": {
+        "tagged_edges": 3,
+        "tagged_metres": 65.314,
+        "edge_percent": 0.29
+      },
+      "foot": {
+        "tagged_edges": 37,
+        "tagged_metres": 930.423,
+        "edge_percent": 3.57
+      },
+      "access": {
+        "tagged_edges": 6,
+        "tagged_metres": 177.595,
+        "edge_percent": 0.58
+      },
+      "ramp": {
+        "tagged_edges": 15,
+        "tagged_metres": 103.988,
+        "edge_percent": 1.45
+      },
+      "ramp:wheelchair": {
+        "tagged_edges": 3,
+        "tagged_metres": 26.919,
+        "edge_percent": 0.29
+      }
+    }
+  },
+  "limitations": [
+    "Mapped data inventory, not field-verified accessibility.",
+    "Tag presence does not establish a measurement, valid value, freshness or compatibility.",
+    "Only complete source edges with both endpoints inside the rectangle; exact reverse/equal geometry grouped for geometric length only.",
+    "Connectivity is undirected by source node ID; includes restricted ways; excludes road-context ways and area ways.",
+    "No sidewalk length inferred from road tags.",
+    "Provider checksum not supplied; local SHA-256 recorded.",
+    "PostGIS and Osmium workflow not executed in the local extraction environment."
+  ]
+}

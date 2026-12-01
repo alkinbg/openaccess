@@ -1,0 +1,17 @@
+# Ruse pilot dataset — 2026-11-30
+
+Geographic data © OpenStreetMap contributors. The derived geographic database is licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see [OSM attribution](https://www.openstreetmap.org/copyright). Software remains AGPL-3.0. No regional PBF, contributor metadata, names, arbitrary contact tags or unfiltered response is published.
+
+This directory records the independently extracted pilot evidence from the maintainer-supplied public Geofabrik file. The source PBF header reports 2026-11-30 21:26:17 UTC. The source SHA-256 and exact filtered snapshot SHA-256 are in manifest.json. The provider MD5 was not supplied. The independent extractor used a local read-only protobuf parser and retained full node reference lists; it is not evidence that the preferred Osmium binary workflow ran.
+
+Expected snapshot: `ruse-centre-v1.json` (291610 bytes). The full local snapshot was verified for unique IDs, all references, allowlisted tags and SHA-256. The GitHub connector cannot directly transfer a local artifact; the maintainer can upload the exact JSON to this directory. The checked-in SHA256SUMS verifies the bytes before import. Do not edit or reformat the JSON.
+
+When the JSON exists, CI imports it twice into a disposable PostGIS database, compares the outputs and checks the audit against independent-audit.json (metres tolerance 0.05 m). Until the JSON is committed and that check passes, Phase 3 remains open. Missing data is not a successful import. No real navigation, accessibility certification or production deployment is implied.
+
+## Independent coverage results
+
+607 selected highway ways (322 pedestrian candidates, 270 road-context ways, 15 areas), 2498 source nodes (2093 within bounds; 405 referenced outside), 1036 candidate edges, 12.268531 km mapped candidate length, 55 crossing nodes, 4 nodes with kerb tags. Only 2 edges carry width tags; 16 carry incline tags. These are source edge counts, not a census of all real sidewalks. Unknown attributes stay unknown.
+
+## Reproduction
+
+Use the original PBF (verify its SHA-256 against manifest.json), checked-in extraction spec and preferred Osmium workflow in ../README.md. Exact serialized output may differ between independent extraction and Osmium; compare source IDs, ordered references and attribute/topology metrics. Do not substitute invented data.

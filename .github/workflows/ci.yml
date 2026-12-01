@@ -35,6 +35,26 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Tools -p 'test_*.py'
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
+      - name: Report pending real pilot evidence
+        if: hashFiles('research/data/ruse-centre-v1.json') == ''
+        run: echo 'Real pilot import pending. Phase 3 cannot be accepted until the snapshot is present and the import is verified.'
+      - name: Verify the archived real pilot snapshot and repeat PostGIS import
+        if: hashFiles('research/data/ruse-centre-v1.json') != ''
+        run: |
+          (cd research/data && sha256sum --check SHA256SUMS)
+          mkdir -p var/geography
+          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --env=test --no-debug > var/geography/pilot-audit.json
+          docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --env=test --no-debug > var/geography/pilot-audit-repeat.json
+          cmp var/geography/pilot-audit.json var/geography/pilot-audit-repeat.json
+          python3 scripts/verify-pilot-audit.py var/geography/pilot-audit.json
+          cat var/geography/pilot-audit.json
+      - name: Retain actual pilot audit
+        if: always() && hashFiles('var/geography/pilot-audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-pilot-audit
+          path: var/geography/pilot-audit.json
+          retention-days: 90
       - name: Smoke-test the development web server
         run: |
           docker compose up -d --wait app
