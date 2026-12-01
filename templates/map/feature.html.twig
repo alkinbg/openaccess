@@ -1,0 +1,16 @@
+<p class="state-label"><span class="pilot-swatch pilot-swatch-{{ feature.properties.state }}" aria-hidden="true"></span>{{ ('pilot.state.' ~ feature.properties.state)|trans }}</p>
+<p>{{ ('pilot.reason.' ~ feature.properties.reason)|trans }}</p>
+{% if feature.properties.length_metres is not null %}
+    <p>{{ 'pilot.length'|trans }} {{ feature.properties.length_metres }} m</p>
+{% endif %}
+{% if detailed %}
+    <dl class="pilot-attributes">
+        <div><dt>{{ 'pilot.coordinates'|trans }}</dt><dd class="pilot-coordinate">{{ feature.geometry.coordinates|json_encode }}</dd></div>
+        {% for key, value in feature.properties.tags %}
+            <div><dt><code>{{ key }}</code></dt><dd>{{ value }}</dd></div>
+        {% else %}
+            <div><dt>{{ 'pilot.tags'|trans }}</dt><dd>{{ 'pilot.empty.tags'|trans }}</dd></div>
+        {% endfor %}
+    </dl>
+    <a class="pilot-detail-link" href="https://www.openstreetmap.org/{{ feature.properties.osm_type }}/{{ feature.properties.osm_id }}">{{ 'pilot.osm'|trans }} · {{ feature.properties.osm_id }}</a>
+{% endif %}

@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'pilot.title'|trans }} · OpenAccess{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ app.request.basePath }}/vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="{{ app.request.basePath }}/styles/pilot-map.css">
+{% endblock %}
+{% block notice %}
+<aside class="preview-notice">
+    <span class="preview-tag">{{ 'pilot.readonly'|trans }}</span>
+    <div><strong>{{ 'pilot.warning'|trans }}</strong><p>{{ 'pilot.warning.detail'|trans }}</p></div>
+</aside>
+{% endblock %}
+{% block body %}
+<header class="page-heading pilot-heading">
+    <p class="eyebrow">{{ 'pilot.area'|trans }}</p>
+    <h1>{{ 'pilot.title'|trans }}</h1>
+    <p class="lead">{{ 'pilot.intro'|trans }}</p>
+    <a class="button button-secondary" href="#evidence">{{ 'map.list.jump'|trans }}</a>
+</header>
+<nav class="pilot-profiles" aria-label="{{ 'pilot.profile'|trans }}">
+    <strong>{{ 'pilot.profile'|trans }}</strong>
+    <div class="pilot-tabs">
+        {% for option in profiles %}
+            <a href="{{ path('app_pilot_map', {profile: option, filter: filter}) }}"{% if option == profile %} aria-current="true"{% endif %}>{{ ('pilot.profile.' ~ option)|trans }}</a>
+        {% endfor %}
+    </div>
+    <p>{{ ('pilot.profile.help.' ~ profile)|trans }}</p>
+</nav>
+{% if metadata is not null %}
+    <dl class="pilot-stats">
+        <div><dt>{{ 'pilot.category.pedestrian'|trans }}</dt><dd>{{ metadata.counts.pedestrian }}</dd></div>
+        <div><dt>{{ 'pilot.category.point'|trans }}</dt><dd>{{ metadata.counts.point }}</dd></div>
+        <div><dt>{{ 'pilot.state.reported'|trans }}</dt><dd>{{ metadata.states.reported }}</dd></div>
+    </dl>
+{% endif %}
+<div class="pilot-workspace">
+    <section class="panel pilot-map-panel" aria-labelledby="pilot-map-heading">
+        <h2 id="pilot-map-heading">{{ 'pilot.map'|trans }}</h2>
+        {% if metadata is not null %}
+            <div class="pilot-source">
+                <strong>{{ 'pilot.source'|trans }} <time datetime="{{ metadata.source_base_at }}">{{ metadata.source_base_at|replace({'T':' ', 'Z':' UTC'}) }}</time></strong>
+                <p>{{ 'pilot.source.age.unknown'|trans }}</p>
+                {% if metadata.source_snapshot_older_than_90_days %}<p class="pilot-aged">{{ 'pilot.source.old'|trans }}</p>{% endif %}
+            </div>
+            {% set labels = {} %}
+            {% for state in ['unknown','reported','review','context'] %}
+                {% set labels = labels|merge({('state.' ~ state): ('pilot.state.' ~ state)|trans}) %}
+            {% endfor %}
+            {% for reason in ['road','mixed-wheelchair','restricted','steps','wheelchair-no','wheelchair-limited','unassessed'] %}
+                {% set labels = labels|merge({('reason.' ~ reason): ('pilot.reason.' ~ reason)|trans}) %}
+            {% endfor %}
+            {% for category in ['pedestrian','road_context','point'] %}
+                {% set labels = labels|merge({('category.' ~ category): ('pilot.category.' ~ category)|trans}) %}
+            {% endfor %}
+            <div id="pilot-map-ui" data-api="{{ path('api_pilot_map_features', {profile: profile}) }}" data-detail-url="{{ path('app_pilot_map', {profile: profile, filter: filter}) }}" data-labels="{{ labels|json_encode|e('html_attr') }}" data-ready="{{ 'pilot.map.ready'|trans }}" data-error="{{ 'pilot.map.error'|trans }}" data-details="{{ 'pilot.details'|trans }}" data-selected="{{ selected ? selected.id : '' }}">
+                <p id="pilot-map-status" role="status">{{ 'pilot.map.fallback'|trans }}</p>
+                <div id="pilot-controls" class="pilot-controls" hidden>
+                    <button class="button button-secondary" id="pilot-zoom-in" type="button">{{ 'pilot.zoom.in'|trans }}</button>
+                    <button class="button button-secondary" id="pilot-zoom-out" type="button">{{ 'pilot.zoom.out'|trans }}</button>
+                    <button class="button button-secondary" id="pilot-reset" type="button">{{ 'pilot.reset'|trans }}</button>
+                </div>
+                <div id="pilot-map" class="pilot-map" role="region" aria-label="{{ 'pilot.map'|trans }}" hidden></div>
+            </div>
+            <p class="pilot-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></p>
+            <div class="legend">
+                <h3>{{ 'map.legend'|trans }}</h3>
+                <ul class="pilot-legend">
+                    {% for state in ['unknown','reported','review','context'] %}
+                        <li><span class="pilot-swatch pilot-swatch-{{ state }}" aria-hidden="true"></span>{{ ('pilot.state.' ~ state)|trans }}</li>
+                    {% endfor %}
+                    <li><span class="pilot-swatch pilot-swatch-point" aria-hidden="true"></span>{{ 'pilot.category.point'|trans }}</li>
+                </ul>
+                <p>{{ 'pilot.legend.help'|trans }}</p>
+            </div>
+        {% else %}
+            <p>{{ 'pilot.unavailable'|trans }}</p>
+        {% endif %}
+    </section>
+    <section class="panel pilot-list-panel" id="evidence" tabindex="-1" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">{{ 'pilot.list'|trans }}</h2>
+        {% if metadata is not null %}
+            <p>{{ 'pilot.list.help'|trans }}</p>
+            <nav class="pilot-tabs" aria-label="{{ 'pilot.filter'|trans }}">
+                {% for option in filters %}
+                    <a href="{{ path('app_pilot_map', {profile: profile, filter: option}) }}#evidence"{% if option == filter %} aria-current="true"{% endif %}>{{ ('pilot.category.' ~ option)|trans }}</a>
+                {% endfor %}
+            </nav>
+            {% if selected %}
+                <article class="pilot-selected" id="feature-details" tabindex="-1">
+                    <h3>{{ 'pilot.details'|trans }} · {{ selected.id }}</h3>
+                    {% include 'map/feature.html.twig' with {feature: selected, detailed: true} only %}
+                </article>
+            {% elseif selection_missing %}
+                <p>{{ 'pilot.feature.missing'|trans }}</p>
+            {% endif %}
+            <p class="pilot-pagination-summary">{{ 'pilot.results'|trans({'%total%': total, '%page%': page, '%pages%': pages}) }}</p>
+            <ul class="evidence-list pilot-results">
+                {% for feature in items %}
+                    <li data-feature-id="{{ feature.id }}">
+                        <h3>{{ ('pilot.category.' ~ feature.properties.category)|trans }} · {{ feature.id }}</h3>
+                        {% include 'map/feature.html.twig' with {feature: feature, detailed: false} only %}
+                        <a class="pilot-detail-link" href="{{ path('app_pilot_map', {profile: profile, filter: filter, page: page, feature: feature.id}) }}#feature-details">{{ 'pilot.details'|trans }} · {{ feature.id }}</a>
+                    </li>
+                {% else %}
+                    <li>{{ 'pilot.empty'|trans }}</li>
+                {% endfor %}
+            </ul>
+            <nav class="pilot-pagination" aria-label="{{ 'pilot.pagination'|trans }}">
+                {% if page > 1 %}<a class="button button-secondary" href="{{ path('app_pilot_map', {profile: profile, filter: filter, page: page - 1}) }}#evidence">{{ 'pilot.previous'|trans }}</a>{% endif %}
+                {% if page < pages %}<a class="button button-secondary" href="{{ path('app_pilot_map', {profile: profile, filter: filter, page: page + 1}) }}#evidence">{{ 'pilot.next'|trans }}</a>{% endif %}
+            </nav>
+        {% else %}
+            <p>{{ 'pilot.unavailable'|trans }}</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if metadata is not null %}
+    <script defer src="{{ app.request.basePath }}/vendor/leaflet/leaflet.js"></script>
+    <script defer src="{{ app.request.basePath }}/scripts/pilot-map.js"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Mapping;
+
+use App\Service\Mapping\MapEvidenceClassifier;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class MapEvidenceClassifierTest extends TestCase
+{
+    #[DataProvider('cases')]
+    public function testRawTagsAreNotPromotedToVerifiedCompatibility(string $category, array $tags, string $profile, string $state, string $reason): void
+    {
+        self::assertSame(['state' => $state, 'reason' => $reason], (new MapEvidenceClassifier())->classify($category, $tags, $profile));
+    }
+
+    public static function cases(): iterable
+    {
+        yield ['pedestrian', [], 'wheelchair', 'unknown', 'unassessed'];
+        yield ['pedestrian', ['wheelchair' => 'yes', 'width' => '1.5'], 'wheelchair', 'unknown', 'unassessed'];
+        yield ['pedestrian', ['highway' => 'steps', 'ramp:wheelchair' => 'yes'], 'step-free', 'reported', 'steps'];
+        yield ['pedestrian', ['highway' => 'steps'], 'overview', 'unknown', 'unassessed'];
+        yield ['pedestrian', ['wheelchair' => 'no'], 'wheelchair', 'reported', 'wheelchair-no'];
+        yield ['pedestrian', ['wheelchair' => 'limited'], 'wheelchair', 'review', 'wheelchair-limited'];
+        yield ['pedestrian', ['wheelchair' => 'yes; no'], 'overview', 'review', 'mixed-wheelchair'];
+        yield ['road_context', ['sidewalk' => 'both', 'wheelchair' => 'yes'], 'wheelchair', 'context', 'road'];
+        yield ['pedestrian', ['foot' => 'private'], 'overview', 'reported', 'restricted'];
+        yield ['pedestrian', ['access' => 'private', 'foot' => 'yes'], 'overview', 'unknown', 'unassessed'];
+        yield ['point', ['kerb' => 'lowered'], 'wheelchair', 'unknown', 'unassessed'];
+    }
+}

@@ -7,7 +7,7 @@
         <h1 id="home-heading">{{ 'home.title'|trans }}</h1>
         <p class="lead">{{ 'home.lead'|trans }}</p>
         <div class="actions">
-            <a class="button button-primary" href="{{ path('app_preview_map') }}">{{ 'home.cta'|trans }} <span aria-hidden="true">→</span></a>
+            <a class="button button-primary" href="{{ path('app_pilot_map') }}">{{ 'home.cta'|trans }} <span aria-hidden="true">→</span></a>
             <a class="button button-secondary" href="{{ path('app_preview_report') }}">{{ 'home.secondary'|trans }}</a>
         </div>
         <p class="pilot-note"><span class="pilot-dot" aria-hidden="true"></span>{{ 'home.pilot'|trans }}</p>
@@ -23,7 +23,7 @@
 <section class="feature-section" aria-labelledby="features-heading">
     <div class="section-intro"><h2 id="features-heading">{{ 'home.section.title'|trans }}</h2><p>{{ 'home.section.lead'|trans }}</p></div>
     <div class="feature-grid">
-        {% for key, route in {'map':'app_preview_map','route':'app_preview_route','community':'app_preview_report'} %}
+        {% for key, route in {'map':'app_pilot_map','route':'app_preview_route','community':'app_preview_report'} %}
             <article class="feature-card">
                 <span class="feature-symbol" aria-hidden="true">
                     {% if key == 'map' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg>

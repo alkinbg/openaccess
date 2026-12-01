@@ -1,0 +1,30 @@
+# ADR 0004 — Read-only pilot map, local assets
+
+Date: 2026-12-01. Status: proposed in Phase 4.
+
+## Decision
+
+For the fixed Ruse pilot (2111 line segments and a small set of mapped points), use stable Leaflet 1.9.4 with its SVG renderer and direct GeoJSON. Compare with MapLibre GL JS: MapLibre's current v6 documentation requires WebGL2 and an ESM/worker integration; useful for larger vector-tile datasets, unnecessary for this bounded inventory. Symfony UX Map currently supports Leaflet and Google renderers; its PHP-to-JS bridge is not needed for a single bounded GeoJSON endpoint and server-rendered list. Re-evaluate the renderer when measured scale or interaction needs change. No external tile provider, API key, runtime CDN, paid service, tracking or geolocation. Road context is from the archived OSM snapshot, not an invented basemap.
+
+Leaflet is BSD-2-Clause and has no runtime npm dependencies. Stable version, package tarball/integrity and published JS/CSS SHA-256 checked. The lock adds only Leaflet; npm ci validates registry integrity, npm audit checks the resolved set, and assets:build verifies the official dist hashes and copies the runtime assets, images and license to public/vendor/leaflet. Build-time Node only, no bundler or Symfony runtime dependency. CI/browser measurements and visual review required before acceptance.
+
+Sources checked:
+- https://leafletjs.com/download.html
+- https://leafletjs.com/reference-1.9.4.html
+- https://registry.npmjs.org/leaflet/1.9.4
+- https://github.com/Leaflet/Leaflet/security
+- https://maplibre.org/maplibre-gl-js/docs/
+- https://maplibre.org/maplibre-gl-js/docs/guides/v5-to-v6-migration-guide/
+- https://symfony.com/bundles/ux-map
+- https://postgis.net/docs/ST_AsGeoJSON.html
+- https://postgis.net/docs/ST_MakeEnvelope.html
+
+## API and evidence
+
+GET /api/v1/map/features?bbox=west,south,east,north&profile=wheelchair. Default bbox is the fixed pilot; requests outside it are rejected. Parameters must be scalar, finite, ordered, and bounded. Return at most 4000 complete intersecting features, no silently truncated response. The repository selects only the exact archived source/specification SHA-256 and importer revision, never the latest unreviewed dataset or synthetic data. Missing snapshot returns 503; no fictional fallback. Longitude/latitude WGS84 GeoJSON; road context separate from pedestrian candidates and mapped points. A server-rendered paginated list provides the same feature IDs, source tags, coordinates, flags, and links to original OSM objects without JS. Map and list use the same read service.
+
+Profiles overview, step-free and wheelchair provide raw-source screening only. Mapped stairs, explicit restrictions and wheelchair=no can flag a reported limitation; mixed or limited wheelchair values require review. No assessed-compatible state without field observations. Unknown stays unknown. Width/slope parsing, directional feasibility, independent observations and route calculations are out of scope. Source timestamp is visible but not an observation date; an age notice at 90 days concerns only the source snapshot. Real stale/conflicting observations remain unavailable until the community evidence model. The map is a development preview, noindex, read-only, with persistent ODbL attribution and no safety promise.
+
+## Verification and gates
+
+Test API, invalid inputs, profile classifications, real counts, keyboard and text fallback, local-only requests, renderer failure and mobile reflow. Screenshot review required. Maintain #13 and #16 before public release; real device/screen-reader and lived-experience tests are not replaced by automated axe checks. Stop before Phase 5.

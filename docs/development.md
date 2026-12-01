@@ -1,6 +1,6 @@
 # Local development
 
-Phase 1 uses Symfony 8.2, PHP 8.4 and PostgreSQL 18/PostGIS 3.7. Docker Compose v2 provides an isolated local environment on amd64 (the upstream PostGIS image currently targets amd64). No public map, API keys, Redis or external routing services are required.
+Phase 1 uses Symfony 8.2, PHP 8.4 and PostgreSQL 18/PostGIS 3.7. Docker Compose v2 provides an isolated local environment on amd64 (the upstream PostGIS image currently targets amd64). No paid map, API keys, Redis or external routing services are required. The read-only pilot map uses locally built Leaflet assets.
 
 ## Start
 
@@ -12,6 +12,9 @@ docker compose build app
 docker compose run --rm --no-deps app composer install --no-interaction
 docker compose up -d --wait db
 docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction
+docker compose run --rm app php bin/console app:geo:import research/data/ruse-centre-v1.json --source-manifest=research/data/manifest.json --extraction-spec=research/data/extraction-spec.json
+npm ci --ignore-scripts
+npm run assets:build
 docker compose up -d --wait app
 ```
 
@@ -25,7 +28,7 @@ On Windows, run the commands in WSL. The UID/GID variables prevent root-owned ve
 docker compose run --rm app sh scripts/verify.sh
 ```
 
-The test suite checks the localized previews, liveness, real PostGIS queries and versioned geographic import. Apply the tracked migrations to the disposable local database before running tests. Geographic fixtures are synthetic and their test transactions are rolled back. Tests use the disposable local database and must never be pointed at production.
+The test suite checks the localized previews, liveness, real PostGIS queries, versioned geographic import, and the archived pilot map API and text list. Seed the exact archived snapshot using the setup command above before running the suite. Apply the tracked migrations to the disposable local database before running tests. Geographic fixtures are synthetic and their test transactions are rolled back. Tests use the disposable local database and must never be pointed at production.
 
 Stop with `docker compose down`. Database volumes are retained; do not use `down -v` unless you intend to delete local data.
 

@@ -33,8 +33,6 @@ jobs:
           docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction --env=test
       - name: Test offline extraction and audit verification (no external map requests)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/Tools -p 'test_*.py'
-      - name: Verify
-        run: docker compose run --rm app sh scripts/verify.sh
       - name: Verify the archived real pilot snapshot and repeat PostGIS import
         run: |
           (cd research/data && sha256sum --check SHA256SUMS)
@@ -44,6 +42,8 @@ jobs:
           cmp var/geography/pilot-audit.json var/geography/pilot-audit-repeat.json
           python3 scripts/verify-pilot-audit.py var/geography/pilot-audit.json
           cat var/geography/pilot-audit.json
+      - name: Verify
+        run: docker compose run --rm app sh scripts/verify.sh
       - name: Retain actual pilot audit
         if: always() && hashFiles('var/geography/pilot-audit.json') != ''
         uses: actions/upload-artifact@v4
@@ -55,9 +55,11 @@ jobs:
         run: |
           docker compose up -d --wait app
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 --max-time 10 http://127.0.0.1:8090/healthz | grep -F '"status":"ok"'
-          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8090/ | grep -F 'Live maps and navigation are not yet available.'
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8090/ | grep -F 'Live navigation is not yet available.'
       - name: Install locked development browser dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build local map assets from verified locked package
+        run: npm run assets:build
       - name: Verify the npm lock is unchanged
         run: git diff --exit-code -- package-lock.json
       - name: Audit browser dependencies
