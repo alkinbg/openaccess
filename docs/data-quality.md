@@ -1,0 +1,24 @@
+# Evidence, accessibility and safety
+
+Accessibility is profile-specific, directional and time-dependent. A ramp is not automatically suitable for every wheelchair. Unknown is a first-class state.
+
+For each assessed attribute retain the source, timestamp, method, unit and verification status. Keep conflicting observations visible to reviewers. Community votes are evidence, not proof. Prioritize direct, recent measurements through a documented and testable resolution policy. Do not overwrite history. Temporary obstacles must expire or be rechecked; expiry means unknown, not cleared.
+
+Public labels:
+
+- Assessed compatible with the selected profile (not a guarantee).
+- Known constraint violation.
+- Unknown or incomplete evidence.
+- Conflicting or stale evidence requiring review.
+
+Show unknown and known-incompatible segments differently using text and patterns, not color alone. Route summaries disclose assessed distance and unassessed segments. Never publish demo data as real infrastructure observations.
+
+Collect only data required for the purpose. Obtain permission for contributed imagery and blur identifiable bystanders and plates before publication. No medical diagnoses, home locations or public travel histories are needed. Separate OSM-derived data, independent evidence and imagery logically and document licensing and attribution obligations before release.
+
+## Pilot release gates
+
+- Representative test routes manually reviewed with consenting users and local accessibility advocates.
+- Routing tests for direction, slopes, unknown values, disconnections, stairs, temporary closures and contradictory evidence.
+- Keyboard, screen reader, zoom, touch target and contrast checks against WCAG 2.2 AA goals.
+- Accessible feedback and correction flow; moderation capacity and incident response agreed.
+- Explicit no-route and missing-data states; no unconditional safety claims.

@@ -1,0 +1,47 @@
+# Architecture — proposal
+
+## Stack
+
+Symfony 8, PHP 8.4+, PostgreSQL/PostGIS, Doctrine ORM and DBAL, Twig, Symfony UX/Stimulus, MapLibre GL JS, OpenStreetMap data. Evaluate a compatible routing engine against a local test graph before adopting it. Docker Compose for reproducible local development; Redis and Messenger only when justified by workloads. Pin dependencies through lock files after verifying supported versions.
+
+## Boundaries
+
+Start with a modular monolith, not microservices. Use Symfony conventions, feature-grouped services and DTOs. Keep integration-specific formats outside domain rules.
+
+| Feature | Responsibility |
+| --- | --- |
+| Mapping | Geographic import, topology, map queries and attribution |
+| Accessibility | Observations, barrier types, measurement units, evidence resolution |
+| Community | Submissions, review, moderation and corrections |
+| Routing | Profile constraints, graph adapter, uncertainty reporting |
+| Analytics | Aggregate coverage and outcomes without exposing personal journeys |
+
+## Data model (conceptual, not a migration)
+
+- `PedestrianNode`: internal ID, geographic point, source identifiers and import revision.
+- `PedestrianSegment`: endpoints, line geometry, directional connectivity and source revision. Do not infer intersections from geometry alone.
+- `AccessibilityObservation`: target node or segment, attribute, typed value/unit, observation time, source, verification state and optional expiry. Immutable evidence; corrections supersede earlier observations.
+- `BarrierReport`: location, category, linked target if confirmed, status, timestamps and public description. Separate submitter identity from public payloads.
+- `EvidenceMedia`: quarantined asset, public redacted derivative, review state and permissions.
+- `MobilityProfile`: maximum kerb height, minimum width, maximum directional slope, allowed surfaces, step policy and unknown-data preference. Store locally by default.
+
+Store WGS84 geometry (SRID 4326) and use geography or an appropriate projected CRS for metre-based operations. Spatial indexes on geometry; indexes on source identifiers and active observations. Evaluate OpenSidewalks compatibility through explicit import/export mappings.
+
+## Data flow
+
+OSM extract -> staged import -> topology validation -> versioned graph -> map API. Citizen submission -> validation -> moderation -> evidence resolution -> effective attributes -> routing snapshot. Import updates must not silently erase independent observations; keep provenance and rebuild derived attributes reproducibly.
+
+## Proposed API
+
+- `GET /api/v1/map/features?bbox=...`: bounded, paginated public GeoJSON with attribution and coverage metadata.
+- `POST /api/v1/reports`: rate limited, validated and authenticated for MVP; idempotency strategy to be specified.
+- `GET /api/v1/reports/{id}`: public redacted representation of approved reports.
+- `POST /api/v1/routes`: endpoints and profile constraints; returns alternatives, per-segment evidence coverage, limitations and graph revision. No persistence of precise journey history by default.
+
+## Routing policy
+
+Exclude known hard violations. Strict mode excludes unknown values for required constraints. Exploratory mode may show unknown segments explicitly, but never label them accessible. A failed search is a valid result. Distinguish no route in available data from a claim that no route exists in reality. Do not snap endpoints across barriers or to disconnected edges. External providers must prove they honor required constraints and current closures; otherwise limit routing to a verified pilot graph.
+
+## Security and operations
+
+CSRF for browser mutations, authorization for moderation, server-side validation, upload limits and content checks, rate limits, secure sessions and dependency scanning. Strip image EXIF; review faces, plates and private property details. Apply data retention rules before public beta. No paid infrastructure or deployment until approved.
