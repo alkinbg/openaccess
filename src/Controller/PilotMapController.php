@@ -56,9 +56,14 @@ final class PilotMapController extends AbstractController
         }
         $pages = max(1, (int) ceil(count($filtered) / self::PAGE_SIZE));
         $page = min($page, $pages);
+        $localeParameters = ['profile' => $query->profile, 'filter' => $filter, 'page' => $page];
+        if ($selectedId !== null) {
+            $localeParameters['feature'] = $selectedId;
+        }
 
         return $this->render('map/index.html.twig', [
             'current_page' => 'app_pilot_map',
+            'current_page_parameters' => $localeParameters,
             'profiles' => PilotMapQuery::PROFILES,
             'profile' => $query->profile,
             'filters' => self::FILTERS,

@@ -135,6 +135,40 @@ final class PilotMapTest extends WebTestCase
         yield ['profile=guaranteed-safe'];
     }
 
+    public function testLocaleSwitchPreservesOnlyValidatedMapState(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/map?profile=overview&filter=road_context&page=4&feature=n3138127430&unexpected=discard');
+        self::assertResponseIsSuccessful();
+        $originalItems = $crawler->filter('.pilot-results > li')->each(
+            static fn ($item): string => (string) $item->attr('data-feature-id'),
+        );
+        self::assertCount(8, $originalItems);
+        self::assertSelectorTextContains('#feature-details', 'n3138127430');
+
+        $switch = $crawler->filter('.languages a[hreflang="bg"]')->link();
+        self::assertStringNotContainsString('unexpected=', $switch->getUri());
+        $crawler = $client->click($switch);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="bg"]');
+        self::assertSelectorTextContains('.pilot-pagination-summary', 'страница 4');
+        self::assertSelectorTextContains('#feature-details', 'n3138127430');
+        self::assertSelectorExists('.pilot-profiles a[aria-current="true"][href*="profile=overview"]');
+        self::assertSelectorExists('#evidence .pilot-tabs a[aria-current="true"][href*="filter=road_context"]');
+        self::assertSame($originalItems, $crawler->filter('.pilot-results > li')->each(
+            static fn ($item): string => (string) $item->attr('data-feature-id'),
+        ));
+
+        $crawler = $client->click($crawler->filter('.languages a[hreflang="en"]')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="en"]');
+        self::assertSelectorTextContains('.pilot-pagination-summary', 'page 4');
+        self::assertSelectorTextContains('#feature-details', 'n3138127430');
+        self::assertSame($originalItems, $crawler->filter('.pilot-results > li')->each(
+            static fn ($item): string => (string) $item->attr('data-feature-id'),
+        ));
+    }
+
     public function testLocalizedTextListAndDetailsWorkWithoutClientRendering(): void
     {
         $client = self::createClient();

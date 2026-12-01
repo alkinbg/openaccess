@@ -43,3 +43,24 @@ test('map data failure preserves text alternative', async ({ page }) => {
     await page.locator('.pilot-pagination a').last().click();
     await expect(page.locator('.pilot-pagination-summary')).toContainText('page 2');
 });
+
+test('changing language preserves the selected source object and text list state', async ({ page }) => {
+    await page.goto('/map?profile=overview&filter=road_context&page=4&feature=n3138127430');
+    await expect(page.locator('#pilot-map-ui')).toHaveAttribute('data-state', 'ready');
+    await expect(page.locator('#pilot-map-selection')).toContainText('n3138127430');
+    const originalItems = await page.locator('.pilot-results > li').evaluateAll(items => items.map(item => item.dataset.featureId));
+    for (const locale of ['bg', 'en']) {
+        await page.locator('.languages a[hreflang="' + locale + '"]').click();
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(page.locator('#pilot-map-ui')).toHaveAttribute('data-state', 'ready');
+        await expect(page.locator('#feature-details')).toContainText('n3138127430');
+        await expect(page.locator('#pilot-map-selection')).toContainText('n3138127430');
+        const url = new URL(page.url());
+        expect(url.pathname).toBe(locale === 'bg' ? '/bg/map' : '/map');
+        expect(url.searchParams.get('profile')).toBe('overview');
+        expect(url.searchParams.get('filter')).toBe('road_context');
+        expect(url.searchParams.get('page')).toBe('4');
+        expect(url.searchParams.get('feature')).toBe('n3138127430');
+        expect(await page.locator('.pilot-results > li').evaluateAll(items => items.map(item => item.dataset.featureId))).toEqual(originalItems);
+    }
+});

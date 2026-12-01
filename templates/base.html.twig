@@ -23,9 +23,10 @@
                 <a href="{{ path(route) }}"{% if current_page == route %} aria-current="page"{% endif %}>{{ label|trans }}</a>
             {% endfor %}
         </nav>
+        {% set locale_parameters = current_page_parameters|default({}) %}
         <nav class="languages" aria-label="{{ 'nav.language'|trans }}">
-            <a href="{{ path(current_page, {_locale: 'en'}) }}" lang="en" hreflang="en"{% if app.request.locale == 'en' %} aria-current="page"{% endif %}>English</a>
-            <a href="{{ path(current_page, {_locale: 'bg'}) }}" lang="bg" hreflang="bg"{% if app.request.locale == 'bg' %} aria-current="page"{% endif %}>Български</a>
+            <a href="{{ path(current_page, locale_parameters|merge({_locale: 'en'})) }}" lang="en" hreflang="en"{% if app.request.locale == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a href="{{ path(current_page, locale_parameters|merge({_locale: 'bg'})) }}" lang="bg" hreflang="bg"{% if app.request.locale == 'bg' %} aria-current="page"{% endif %}>Български</a>
         </nav>
     </div>
 </header>
