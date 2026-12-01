@@ -25,10 +25,10 @@
             });
             if (!response.ok) throw new Error('Pilot data unavailable');
             const data = await response.json();
-            if (data.type !== 'FeatureCollection' || !Array.isArray(data.features) || !Array.isArray(data.bbox)) {
+            if (data.type !== 'FeatureCollection' || !Array.isArray(data.features) || !Array.isArray(data.metadata?.query_bbox) || data.metadata.query_bbox.length !== 4) {
                 throw new Error('Invalid map response');
             }
-            const [west, south, east, north] = data.bbox;
+            const [west, south, east, north] = data.metadata.query_bbox;
             const bounds = L.latLngBounds([south, west], [north, east]);
             container.hidden = false;
             map = L.map(container, {

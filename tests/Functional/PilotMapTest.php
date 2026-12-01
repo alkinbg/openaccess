@@ -17,7 +17,8 @@ final class PilotMapTest extends WebTestCase
         self::assertResponseHeaderSame('content-type', 'application/geo+json');
         $data = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('FeatureCollection', $data['type']);
-        self::assertSame([25.948, 43.844, 25.961, 43.853], $data['bbox']);
+        self::assertSame([25.948, 43.844, 25.961, 43.853], $data['metadata']['query_bbox']);
+        $this->assertGeometryExtent($data);
         $meta = $data['metadata'];
         self::assertSame('06c7fde49bba480081e2f98df52b7ec3efadf1c0faa5aa009e4941ddd9f32435', $meta['source_sha256']);
         self::assertSame('2026-11-30T21:26:17Z', $meta['source_base_at']);
@@ -41,6 +42,29 @@ final class PilotMapTest extends WebTestCase
         self::assertSame('overview', $subset['metadata']['profile']);
         self::assertLessThan(count($data['features']), count($subset['features']));
         self::assertGreaterThan(0, count($subset['features']));
+        self::assertSame([25.95, 43.846, 25.952, 43.848], $subset['metadata']['query_bbox']);
+        $this->assertGeometryExtent($subset);
+    }
+
+    private function assertGeometryExtent(array $collection): void
+    {
+        $longitudes = [];
+        $latitudes = [];
+        foreach ($collection['features'] as $feature) {
+            $geometry = $feature['geometry'];
+            $positions = $geometry['type'] === 'Point' ? [$geometry['coordinates']] : $geometry['coordinates'];
+            foreach ($positions as [$lon, $lat]) {
+                $longitudes[] = $lon;
+                $latitudes[] = $lat;
+            }
+        }
+
+        self::assertSame([
+            min($longitudes),
+            min($latitudes),
+            max($longitudes),
+            max($latitudes),
+        ], $collection['bbox']);
     }
 
     public function testRealCustomerOnlyPointIsReportedAsRestrictedForEveryProfile(): void

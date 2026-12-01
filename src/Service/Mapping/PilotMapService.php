@@ -30,6 +30,7 @@ final readonly class PilotMapService
         }
 
         $features = [];
+        $extent = null;
         $counts = ['pedestrian' => 0, 'road_context' => 0, 'point' => 0];
         $states = ['unknown' => 0, 'reported' => 0, 'review' => 0, 'context' => 0];
         foreach ($rows as $row) {
@@ -37,10 +38,20 @@ final readonly class PilotMapService
             $evidence = $this->classifier->classify($row['category'], $tags, $query->profile);
             ++$counts[$row['category']];
             ++$states[$evidence['state']];
+            $geometry = json_decode($row['geometry'], true, flags: JSON_THROW_ON_ERROR);
+            $positions = $geometry['type'] === 'Point' ? [$geometry['coordinates']] : $geometry['coordinates'];
+            foreach ($positions as [$lon, $lat]) {
+                $extent = $extent === null ? [$lon, $lat, $lon, $lat] : [
+                    min($extent[0], $lon),
+                    min($extent[1], $lat),
+                    max($extent[2], $lon),
+                    max($extent[3], $lat),
+                ];
+            }
             $features[] = [
                 'type' => 'Feature',
                 'id' => $row['feature_id'],
-                'geometry' => json_decode($row['geometry'], true, flags: JSON_THROW_ON_ERROR),
+                'geometry' => $geometry,
                 'properties' => [
                     'category' => $row['category'],
                     'osm_type' => $row['osm_type'],
@@ -54,12 +65,12 @@ final readonly class PilotMapService
         $sourceDate = new DateTimeImmutable($snapshot['source_base_at']);
         $olderSnapshot = $sourceDate <= new DateTimeImmutable('-90 days');
 
-        return [
+        $collection = [
             'type' => 'FeatureCollection',
-            'bbox' => $query->bounds,
             'features' => $features,
             'metadata' => [
                 'area_key' => PilotArea::KEY,
+                'query_bbox' => $query->bounds,
                 'source_sha256' => $snapshot['source_sha256'],
                 'extraction_spec_sha256' => $snapshot['query_sha256'],
                 'source_base_at' => $snapshot['source_base_at'],
@@ -74,5 +85,13 @@ final readonly class PilotMapService
                 'routing_available' => false,
             ],
         ];
+
+        // The query envelope is not the GeoJSON extent: complete intersecting
+        // segments can extend beyond it. Empty collections have no bbox.
+        if ($extent !== null) {
+            $collection['bbox'] = $extent;
+        }
+
+        return $collection;
     }
 }
