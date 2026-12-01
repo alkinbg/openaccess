@@ -10,9 +10,6 @@ on:
           - private-coffee
           - main
         default: private-coffee
-  push:
-    branches: [phase-3/geographic-intelligence]
-    paths: ['scripts/fetch-ruse-snapshot.sh']
 permissions:
   contents: read
 jobs:
@@ -58,15 +55,6 @@ jobs:
           cat var/geography/evidence/audit.json
           gzip -n -c var/geography/evidence/ruse-centre-v1.json > var/geography/evidence/ruse-centre-v1.json.gz
           (cd var/geography/evidence && sha256sum ruse-centre-v1.json ruse-centre-v1.json.gz query.overpassql source-manifest.json audit.json > SHA256SUMS)
-      - name: Export only allowlisted public ODbL data and audit evidence
-        if: github.event_name == 'push' && github.ref == 'refs/heads/phase-3/geographic-intelligence'
-        run: |
-          git hash-object var/geography/evidence/ruse-centre-v1.json.gz
-          base64 -w 1024 var/geography/evidence/ruse-centre-v1.json.gz | sed 's/^/OA_PILOT_GZ:/'
-          echo "OA_PILOT_MANIFEST:$(base64 -w 0 var/geography/evidence/source-manifest.json)"
-          echo "OA_PILOT_AUDIT:$(base64 -w 0 var/geography/evidence/audit.json)"
-          cat var/geography/evidence/SHA256SUMS
-          cat var/geography/evidence/captured-at.txt
       - name: Retain pilot research evidence (ODbL)
         uses: actions/upload-artifact@v4
         with:
