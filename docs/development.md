@@ -11,6 +11,7 @@ export OPENACCESS_UID=$(id -u) OPENACCESS_GID=$(id -g)
 docker compose build app
 docker compose run --rm --no-deps app composer install --no-interaction
 docker compose up -d --wait db
+docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction
 docker compose up -d --wait app
 ```
 
@@ -24,7 +25,7 @@ On Windows, run the commands in WSL. The UID/GID variables prevent root-owned ve
 docker compose run --rm app sh scripts/verify.sh
 ```
 
-The test suite checks the home page, liveness response and a real PostGIS query. Tests use the disposable local database and must never be pointed at production.
+The test suite checks the localized previews, liveness, real PostGIS queries and versioned geographic import. Apply the tracked migrations to the disposable local database before running tests. Geographic fixtures are synthetic and their test transactions are rolled back. Tests use the disposable local database and must never be pointed at production.
 
 Stop with `docker compose down`. Database volumes are retained; do not use `down -v` unless you intend to delete local data.
 
@@ -34,4 +35,4 @@ The committed composer.lock is the dependency contract. Use `composer install`; 
 
 ## Native setup
 
-With PHP 8.4+, Composer 2 and a PostgreSQL database with PostGIS installed, copy development configuration into .env.local as needed (never commit it), run composer install, and use the local Symfony CLI or PHP development server. Override DATABASE_URL. Production deployment is deliberately out of scope.
+With PHP 8.4+, Composer 2 and a PostgreSQL database with PostGIS installed, copy development configuration into .env.local as needed (never commit it), run composer install, and use the local Symfony CLI or PHP development server. Override DATABASE_URL. Apply tracked migrations on the local database before import. See [pilot research](../research/README.md). Production deployment is deliberately out of scope.
