@@ -54,6 +54,17 @@ jobs:
           name: verified-routing-audit
           path: var/geography/routing-audit.json
           retention-days: 90
+      - name: Verify repeatable blank pilot inspection worklist
+        run: |
+          docker compose run --rm app php bin/console app:pilot:plan-inspection --env=test --no-debug > var/geography/inspection-plan.json
+          docker compose run --rm app php bin/console app:pilot:plan-inspection --env=test --no-debug > var/geography/inspection-plan-repeat.json
+          cmp var/geography/inspection-plan.json var/geography/inspection-plan-repeat.json
+      - name: Retain planning worklist (no field data)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-inspection-plan
+          path: var/geography/inspection-plan.json
+          retention-days: 90
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
       - name: Retain actual pilot audit
