@@ -18,6 +18,7 @@ final readonly class RouteResult
         public UnknownPolicy $policy,
         public array $steps = [],
         public ?array $cost = null,
+        public array $exclusions = [],
     ) {
     }
 

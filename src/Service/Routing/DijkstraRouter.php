@@ -31,6 +31,7 @@ final readonly class DijkstraRouter
         $sequence = 0;
         $best = [$start => [0, 0]];
         $previous = [];
+        $exclusions = [];
         $queue->insert(['node' => $start, 'cost' => [0, 0]], [0, 0, 0]);
 
         while (!$queue->isEmpty()) {
@@ -53,6 +54,13 @@ final readonly class DijkstraRouter
             foreach ($graph->outgoing[$node] as $arc) {
                 $assessment = $this->policy->assess($arc, $profile, $mode);
                 if (!$assessment->allowed) {
+                    $reasons = array_values($assessment->blocked);
+                    if ($mode === UnknownPolicy::Strict) {
+                        $reasons = [...$reasons, ...array_values($assessment->unknown)];
+                    }
+                    foreach (array_unique($reasons) as $reason) {
+                        $exclusions[$reason] = ($exclusions[$reason] ?? 0) + 1;
+                    }
                     continue;
                 }
                 $weight = $assessment->cost($arc->distanceMm);
@@ -68,6 +76,7 @@ final readonly class DijkstraRouter
             }
         }
 
-        return new RouteResult('no-route', $graph->revision, $mode);
+        ksort($exclusions);
+        return new RouteResult('no-route', $graph->revision, $mode, exclusions: $exclusions);
     }
 }

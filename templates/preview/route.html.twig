@@ -2,6 +2,7 @@
 {% block title %}{{ 'route.title'|trans }} · OpenAccess{% endblock %}
 {% block body %}
 <header class="page-heading"><p class="eyebrow">{{ 'nav.route'|trans }}</p><h1>{{ 'route.title'|trans }}</h1><p class="lead">{{ 'route.intro'|trans }}</p></header>
+{% if routing_lab_enabled %}<p><a class="button button-secondary" href="{{ path('app_routing_lab') }}">{{ 'routing.open.lab'|trans }}</a></p>{% endif %}
 <div class="workspace-grid route-grid">
     <section class="panel" aria-labelledby="profile-heading">
         <h2 id="profile-heading">{{ 'route.profile'|trans }}</h2>

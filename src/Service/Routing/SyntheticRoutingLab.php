@@ -43,11 +43,13 @@ final class SyntheticRoutingLab
             $this->arc('dj', 'D', 'J', 15000, ['width' => [700, 1200]]),
             $this->arc('dk', 'D', 'K', 25000, ['obstruction' => []], ['obstruction']),
         ];
+        $nodes = ['A','B','C','D','E','U','X','P','Q','Y','Z','I','J','K'];
+        $provenance = ['scenario_set' => 'synthetic-routing-v1', 'policy_revision' => TraversalPolicy::REVISION];
         return new RoutingGraph(
-            ['A','B','C','D','E','U','X','P','Q','Y','Z','I','J','K'],
+            $nodes,
             $arcs, 'fixture',
-            hash('sha256', json_encode($arcs, JSON_THROW_ON_ERROR)),
-            ['scenario_set' => 'synthetic-routing-v1', 'policy_revision' => TraversalPolicy::REVISION],
+            hash('sha256', json_encode([$nodes, $arcs, self::SCENARIOS, $provenance], JSON_THROW_ON_ERROR)),
+            $provenance,
         );
     }
 
