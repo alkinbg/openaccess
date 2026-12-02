@@ -11,5 +11,6 @@ return [
     FrameworkBundle::class => ['all' => true],
     DoctrineBundle::class => ['all' => true],
     DoctrineMigrationsBundle::class => ['all' => true],
+    \Symfony\Bundle\SecurityBundle\SecurityBundle::class => ['all' => true],
     TwigBundle::class => ['all' => true],
 ];

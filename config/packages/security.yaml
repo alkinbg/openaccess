@@ -1,0 +1,27 @@
+security:
+    password_hashers:
+        App\Security\CommunityUser: auto
+    providers:
+        community:
+            id: App\Security\CommunityUserProvider
+    firewalls:
+        main:
+            lazy: true
+            provider: community
+            form_login:
+                login_path: app_community_login
+                check_path: app_community_login
+                default_target_path: app_community_home
+                enable_csrf: true
+                post_only: true
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
+            logout:
+                path: app_community_logout
+                target: app_community_home
+                enable_csrf: true
+    access_control:
+        - { path: '^/(bg/)?community/moderation(?:/|$)', roles: ROLE_MODERATOR }
+        - { path: '^/(bg/)?community/report(?:/|$)', roles: ROLE_USER }
+        - { path: '^/(bg/)?community/logout$', roles: ROLE_USER }

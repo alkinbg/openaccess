@@ -5,4 +5,4 @@ services:
 
     App\:
         resource: '../src/'
-        exclude: ['../src/Kernel.php', '../src/DTO/']
+        exclude: ['../src/Kernel.php', '../src/DTO/', '../src/Enum/', '../src/Security/CommunityUser.php']
