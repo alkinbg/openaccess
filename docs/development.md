@@ -55,3 +55,5 @@ docker compose up -d --wait app
 ```
 
 Use hidden passwords of 14–72 bytes and synthetic pseudonyms. Open /community or /bg/community, choose an eligible map feature and submit one structured observation. The second account reviews it; no self-approval. Only synthetic photos and measurements may be used. No public release, no actual personal information. See ADR 0005 for provisional expiry, privacy and limitations. Use a fresh disposable database when running the full tests.
+
+For browser CI reproduction in a fresh disposable database: set `OPENACCESS_COMMUNITY_ENABLED=1`, run `sh scripts/seed-community-browser-fixtures.sh`, recreate the development app container, run `npm ci --ignore-scripts && npm run assets:build`, then `npm run test:browser`. The script provisions fixed synthetic-only accounts and one generated geometric image; do not use it in a real environment. The browser suite tests login, report submission, review, private/public media and accessible layouts.

@@ -92,6 +92,14 @@ final class CommunityReportController extends AbstractController
             $form['supersedes'] = $id;
         }
 
+        // Never forward arbitrary invalid request data into locale URLs.
+        if (!preg_match('/\A'.self::REPORT_ID.'\z/D', $form['request_key'])) {
+            $form['request_key'] = bin2hex(random_bytes(16));
+        }
+        if ($form['supersedes'] !== '' && !preg_match('/\A'.self::REPORT_ID.'\z/D', $form['supersedes'])) {
+            $form['supersedes'] = '';
+        }
+
         return $this->render('community/report.html.twig', [
             'current_page' => 'app_community_submit',
             'current_page_parameters' => ['feature' => $feature] + ($form['supersedes'] !== '' ? ['supersedes' => $form['supersedes']] : []),
