@@ -39,3 +39,21 @@ The committed composer.lock is the dependency contract. Use `composer install`; 
 ## Native setup
 
 With PHP 8.4+, Composer 2 and a PostgreSQL database with PostGIS installed, copy development configuration into .env.local as needed (never commit it), run composer install, and use the local Symfony CLI or PHP development server. Override DATABASE_URL. Apply tracked migrations on the local database before import. See [pilot research](../research/README.md). Production deployment is deliberately out of scope.
+
+## Local community reporting (Phase 5)
+
+Community mode is disabled by default and cannot be enabled in prod. For an isolated **synthetic-data-only** development database, apply the tracked migrations, then:
+
+```sh
+export OPENACCESS_COMMUNITY_ENABLED=1
+docker compose build app
+docker compose run --rm app composer install --no-interaction
+docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction
+docker compose run --rm app php bin/console app:community:account:create test-contributor
+docker compose run --rm app php bin/console app:community:account:create test-moderator --moderator
+docker compose up -d --wait app
+```
+
+Use hidden passwords of 14–72 bytes and synthetic pseudonyms. Open /community or /bg/community, choose an eligible map feature and submit one structured observation. The second account reviews it; no self-approval. Only synthetic photos and measurements may be used. No public release, no actual personal information. See ADR 0005 for provisional expiry, privacy and limitations. Use a fresh disposable database when running the full tests.
+
+For browser CI reproduction in a fresh disposable database: set `OPENACCESS_COMMUNITY_ENABLED=1`, run `sh scripts/seed-community-browser-fixtures.sh`, recreate the development app container, run `npm ci --ignore-scripts && npm run assets:build`, then `npm run test:browser`. The script provisions fixed synthetic-only accounts and one generated geometric image; do not use it in a real environment. The browser suite tests login, report submission, review, private/public media and accessible layouts.

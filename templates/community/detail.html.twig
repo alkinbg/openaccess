@@ -1,0 +1,73 @@
+{% extends 'community/layout.html.twig' %}
+{% block title %}{{ 'community.details'|trans }} · OpenAccess{% endblock %}
+{% block community_body %}
+    <header class="page-heading">
+        <p class="eyebrow">{{ 'community.observation'|trans }} · {{ report.id|slice(0,8) }}</p>
+        <h1>{{ ('community.attribute.' ~ report.attribute)|trans }}</h1>
+        <p class="community-state" data-evidence-state="{{ report.evidence_state }}">{{ ('community.state.' ~ report.evidence_state)|trans }}</p>
+    </header>
+    <div class="workspace-grid">
+        <section class="panel">
+            <h2>{{ 'community.evidence'|trans }}</h2>
+            <dl class="report-fields">
+                <div><dt>{{ 'community.enter.value'|trans }}</dt><dd>{% include 'community/value.html.twig' with {report: report} only %}</dd></div>
+                <div><dt>{{ 'community.target'|trans }}</dt><dd><a href="{{ path('app_pilot_map', {feature: report.feature_id}) }}#feature-details">{{ report.feature_id }}</a></dd></div>
+                <div><dt>{{ 'community.observed.utc'|trans }}</dt><dd><time datetime="{{ report.observed_at }}">{{ report.observed_at|replace({'T':' ', 'Z':' UTC'}) }}</time></dd></div>
+                <div><dt>{{ 'community.expires'|trans }}</dt><dd><time datetime="{{ report.expires_at }}">{{ report.expires_at|replace({'T':' ', 'Z':' UTC'}) }}</time></dd></div>
+                <div><dt>{{ 'community.method'|trans }}</dt><dd>{{ ('community.method.' ~ report.method)|trans }}</dd></div>
+                {% if report.reviewed_at %}<div><dt>{{ 'community.reviewed'|trans }}</dt><dd><time datetime="{{ report.reviewed_at }}">{{ report.reviewed_at|replace({'T':' ', 'Z':' UTC'}) }}</time> · {{ ('community.reason.' ~ report.review_reason)|trans }}</dd></div>{% endif %}
+                {% if report.supersedes_id %}<div><dt>{{ 'community.supersedes'|trans }}</dt><dd><a href="{{ path('app_community_detail', {id: report.supersedes_id}) }}">{{ report.supersedes_id|slice(0,8) }}</a></dd></div>{% endif %}
+                <div><dt>{{ 'community.source'|trans }}</dt><dd>{{ report.source_snapshot_sha256 }}</dd></div>
+            </dl>
+            {% if report.direction %}<p>{{ 'community.direction.help'|trans }}</p>{% endif %}
+            <p class="privacy-note">{{ 'community.approval.help'|trans }}</p>
+            {% if can_correct %}
+                <a class="button button-secondary" href="{{ path('app_community_submit', {feature: report.feature_id, supersedes: report.id}) }}">{{ 'community.correct'|trans }}</a>
+            {% endif %}
+            {% if report.has_photo %}
+                <h3>{{ 'community.public.photo'|trans }}</h3>
+                <img class="community-photo" src="{{ path('app_community_public_photo', {id: report.id}) }}" alt="{{ 'community.public.photo.alt'|trans }}">
+            {% endif %}
+        </section>
+        <section class="panel">
+            {% if private_photo %}
+                <h2>{{ 'community.private.photo'|trans }}</h2>
+                <p>{{ 'community.private.photo.help'|trans }} · {{ photo_width }} × {{ photo_height }} px</p>
+                <img class="community-photo" src="{{ path('app_community_private_photo', {id: report.id}) }}" alt="{{ 'community.private.photo.alt'|trans }}">
+            {% endif %}
+            {% if can_review %}
+                <h2>{{ 'community.review'|trans }}</h2>
+                {% if error %}<p class="community-error" role="alert">{{ error|trans }}</p>{% endif %}
+                <form method="post" action="{{ path('app_community_review', {id: report.id}) }}" class="community-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('community-review:' ~ report.id) }}">
+                    <fieldset>
+                        <legend>{{ 'community.decision'|trans }}</legend>
+                        <label class="community-check"><input name="outcome" type="radio" value="approved" required>{{ 'community.approve'|trans }}</label>
+                        <label class="community-check"><input name="outcome" type="radio" value="rejected" required>{{ 'community.reject'|trans }}</label>
+                    </fieldset>
+                    <div class="community-field">
+                        <label for="reason">{{ 'community.reason'|trans }}</label>
+                        <select id="reason" name="reason" required>
+                            {% for reason in ['reviewed','insufficient','privacy','duplicate','invalid'] %}
+                                <option value="{{ reason }}">{{ ('community.reason.' ~ reason)|trans }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if private_photo %}
+                        <fieldset>
+                            <legend>{{ 'community.photo.visibility'|trans }}</legend>
+                            <label class="community-check"><input name="photo_visibility" type="radio" value="withheld" checked>{{ 'community.withhold'|trans }}</label>
+                            <label class="community-check"><input name="photo_visibility" type="radio" value="redacted">{{ 'community.publish'|trans }}</label>
+                            <div class="community-field"><label for="masks">{{ 'community.masks'|trans }}</label><textarea id="masks" name="masks" rows="3" maxlength="1024" aria-describedby="mask-help"></textarea><p id="mask-help">{{ 'community.masks.help'|trans }}</p></div>
+                            <label class="community-check"><input type="checkbox" name="privacy_reviewed" value="yes">{{ 'community.privacy.attest'|trans }}</label>
+                        </fieldset>
+                    {% endif %}
+                    <button class="button button-primary" type="submit">{{ 'community.save.review'|trans }}</button>
+                </form>
+            {% elseif not private_photo %}
+                <h2>{{ 'community.evidence.status'|trans }}</h2>
+                <p>{{ 'community.approval.help'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

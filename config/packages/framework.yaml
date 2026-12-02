@@ -1,7 +1,24 @@
 framework:
     secret: '%env(APP_SECRET)%'
     http_method_override: false
+    csrf_protection: true
+    session:
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+    lock: flock
+    rate_limiter:
+        community_reports:
+            policy: sliding_window
+            limit: 12
+            interval: '1 hour'
+        community_reviews:
+            policy: sliding_window
+            limit: 60
+            interval: '1 hour'
 
 when@test:
     framework:
         test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

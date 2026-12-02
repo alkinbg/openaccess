@@ -8,6 +8,7 @@ services:
     environment:
       COMPOSER_HOME: /tmp/composer
       HOME: /tmp
+      OPENACCESS_COMMUNITY_ENABLED: "${OPENACCESS_COMMUNITY_ENABLED:-0}"
     volumes:
       - .:/app
     ports:

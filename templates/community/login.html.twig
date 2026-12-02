@@ -1,0 +1,20 @@
+{% extends 'community/layout.html.twig' %}
+{% block title %}{{ 'community.login'|trans }} · OpenAccess{% endblock %}
+{% block community_body %}
+    <header class="page-heading"><h1>{{ 'community.login'|trans }}</h1><p class="lead">{{ 'community.login.help'|trans }}</p></header>
+    <section class="panel community-narrow">
+        {% if login_failed %}<p class="community-error" role="alert">{{ 'community.login.failed'|trans }}</p>{% endif %}
+        <form class="community-form" method="post" action="{{ path('app_community_login') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <div class="community-field">
+                <label for="community-username">{{ 'community.handle'|trans }}</label>
+                <input id="community-username" name="_username" type="text" autocomplete="username" maxlength="40" required>
+            </div>
+            <div class="community-field">
+                <label for="community-password">{{ 'community.password'|trans }}</label>
+                <input id="community-password" name="_password" type="password" autocomplete="current-password" maxlength="72" required>
+            </div>
+            <button type="submit" class="button button-primary">{{ 'community.login'|trans }}</button>
+        </form>
+    </section>
+{% endblock %}

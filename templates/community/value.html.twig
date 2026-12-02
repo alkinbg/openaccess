@@ -1,0 +1,5 @@
+{% if report.unit == 'code' %}
+    {{ ('community.value.' ~ report.value)|trans }}
+{% else %}
+    {{ report.value }}{% if report.unit == 'mm' %} mm{% elseif report.unit == 'percent' %}%{% endif %}
+{% endif %}
