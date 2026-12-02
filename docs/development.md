@@ -57,3 +57,13 @@ docker compose up -d --wait app
 Use hidden passwords of 14–72 bytes and synthetic pseudonyms. Open /community or /bg/community, choose an eligible map feature and submit one structured observation. The second account reviews it; no self-approval. Only synthetic photos and measurements may be used. No public release, no actual personal information. See ADR 0005 for provisional expiry, privacy and limitations. Use a fresh disposable database when running the full tests.
 
 For browser CI reproduction in a fresh disposable database: set `OPENACCESS_COMMUNITY_ENABLED=1`, run `sh scripts/seed-community-browser-fixtures.sh`, recreate the development app container, run `npm ci --ignore-scripts && npm run assets:build`, then `npm run test:browser`. The script provisions fixed synthetic-only accounts and one generated geometric image; do not use it in a real environment. The browser suite tests login, report submission, review, private/public media and accessible layouts.
+
+## Routing laboratory (Phase 6)
+
+In dev/test, open `/lab/routing` or `/bg/lab/routing` for fictional test scenarios. No actual endpoint selection or directions are offered. After seeding the exact archived snapshot as above, run an aggregate diagnostic twice at the same instant:
+
+```sh
+docker compose run --rm app php bin/console app:routing:audit --as-of=2026-12-02T00:00:00Z --env=test --no-debug
+```
+
+The command returns no paths, coordinates or user identities. Source timestamps, graph revision, arc counts and sample-search counts are diagnostic, not accessible route claims. In enabled local community mode the reference instant also selects synthetic approved observation history. See ADR 0006. Production refuses both the lab and the command.

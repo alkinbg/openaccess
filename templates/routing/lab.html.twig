@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'routing.title'|trans }} · OpenAccess{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ app.request.basePath }}/styles/routing-lab.css">
+{% endblock %}
+{% block notice %}
+<aside class="preview-notice">
+    <span class="preview-tag">{{ 'routing.synthetic'|trans }}</span>
+    <div><strong>{{ 'routing.warning'|trans }}</strong><p>{{ 'routing.warning.detail'|trans }}</p></div>
+</aside>
+{% endblock %}
+{% block body %}
+<header class="page-heading">
+    <p class="eyebrow">{{ 'routing.eyebrow'|trans }}</p>
+    <h1>{{ 'routing.title'|trans }}</h1>
+    <p class="lead">{{ 'routing.intro'|trans }}</p>
+</header>
+<div class="workspace-grid routing-workspace">
+    <section class="panel" aria-labelledby="routing-settings">
+        <h2 id="routing-settings">{{ 'routing.settings'|trans }}</h2>
+        <form class="routing-form" method="get" action="{{ path('app_routing_lab') }}">
+            <div class="routing-field">
+                <label for="scenario">{{ 'routing.scenario'|trans }}</label>
+                <select id="scenario" name="scenario">
+                    {% for option in scenarios %}<option value="{{ option }}"{% if option == scenario %} selected{% endif %}>{{ ('routing.scenario.' ~ option)|trans }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="routing-field">
+                <label for="routing-profile">{{ 'routing.profile'|trans }}</label>
+                <select id="routing-profile" name="profile" aria-describedby="profile-note">
+                    {% for option in ['wheelchair', 'stroller'] %}<option value="{{ option }}"{% if option == profile_name %} selected{% endif %}>{{ ('routing.profile.' ~ option)|trans }}</option>{% endfor %}
+                </select>
+                <p id="profile-note">{{ 'routing.profile.note'|trans }}</p>
+            </div>
+            <fieldset>
+                <legend>{{ 'routing.policy'|trans }}</legend>
+                {% for option in ['strict', 'exploratory'] %}
+                    <label class="routing-radio"><input type="radio" name="mode" value="{{ option }}"{% if mode == option %} checked{% endif %}><span><strong>{{ ('routing.mode.' ~ option)|trans }}</strong><span>{{ ('routing.mode.help.' ~ option)|trans }}</span></span></label>
+                {% endfor %}
+            </fieldset>
+            <button type="submit" class="button button-primary">{{ 'routing.run'|trans }}</button>
+        </form>
+        <h3>{{ 'routing.limits'|trans }}</h3>
+        <dl class="profile-list routing-limits">
+            <div><dt>{{ 'routing.constraint.width'|trans }}</dt><dd>≥ {{ profile.minimumWidthMm }} mm</dd></div>
+            <div><dt>{{ 'routing.constraint.kerb-height'|trans }}</dt><dd>≤ {{ profile.maximumKerbMm }} mm</dd></div>
+            <div><dt>{{ 'routing.uphill'|trans }}</dt><dd>≤ {{ profile.maximumUphillTenths / 10 }}%</dd></div>
+            <div><dt>{{ 'routing.downhill'|trans }}</dt><dd>≤ {{ profile.maximumDownhillTenths / 10 }}%</dd></div>
+            <div><dt>{{ 'routing.constraint.steps'|trans }}</dt><dd>≤ {{ profile.maximumSteps }}</dd></div>
+            <div><dt>{{ 'routing.constraint.surface'|trans }}</dt><dd>{% for surface in profile.surfaces %}{{ ('community.value.' ~ surface)|trans }}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
+        </dl>
+    </section>
+    <section class="panel outcome-panel" aria-labelledby="routing-outcome" id="routing-result" data-status="{{ result.status }}">
+        <p class="eyebrow">{{ 'routing.result'|trans }} · {{ ('routing.mode.' ~ mode)|trans }}</p>
+        <p class="routing-endpoints"><strong>{{ from }}</strong><span aria-hidden="true">→</span><strong>{{ to }}</strong></p>
+        <h2 id="routing-outcome">{{ ('routing.status.' ~ result.status)|trans }}</h2>
+        {% if result.status == 'candidate' %}
+            <p>{{ 'routing.candidate.note'|trans }}</p>
+            <dl class="routing-stats">
+                <div><dt>{{ 'routing.distance'|trans }}</dt><dd data-millimetres="{{ result.distanceMm }}">{{ result.distanceMm / 1000 }} m</dd></div>
+                <div><dt>{{ 'routing.unknown.distance'|trans }}</dt><dd data-unknown-mm="{{ result.unknownDistanceMm }}">{{ result.unknownDistanceMm / 1000 }} m</dd></div>
+                <div><dt>{{ 'routing.assessed.distance'|trans }}</dt><dd>{{ (result.distanceMm - result.unknownDistanceMm) / 1000 }} m</dd></div>
+            </dl>
+            {% if result.unknownDistanceMm > 0 %}
+                <p class="routing-uncertainty">{{ 'routing.unknown.notice'|trans }}</p>
+            {% endif %}
+            <h3>{{ 'routing.traversals'|trans }}</h3>
+            <ol class="routing-steps">
+                {% for step in result.steps %}
+                    <li data-arc="{{ step.arc.id }}">
+                        <strong>{{ step.arc.from }} → {{ step.arc.to }} · {{ step.arc.distanceMm / 1000 }} m</strong>
+                        {% if step.assessment.unknown is empty %}
+                            <p>{{ 'routing.assessed.fixture'|trans }}</p>
+                        {% else %}
+                            <p class="routing-uncertainty">{{ 'routing.unknown.segment'|trans }}</p>
+                            <ul>
+                                {% for key, reason in step.assessment.unknown %}
+                                    {% set check = step.arc.checks[key] %}
+                                    <li>{{ check.target }} · {{ ('routing.constraint.' ~ check.constraint.value)|trans }} — {{ ('routing.reason.' ~ reason)|trans }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p>{{ 'routing.no-route.note'|trans }}</p>
+            {% if result.exclusions is not empty %}
+                <h3>{{ 'routing.exclusions'|trans }}</h3>
+                <p>{{ 'routing.exclusions.note'|trans }}</p>
+                <ul class="detail-list">
+                    {% for reason, count in result.exclusions %}
+                        <li>{{ ('routing.reason.' ~ reason)|trans }} · {{ count }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+        <p class="routing-revision"><strong>{{ 'routing.revision'|trans }}</strong> <code>{{ result.graphRevision }}</code></p>
+    </section>
+</div>
+<section class="panel summary-panel">
+    <h2>{{ 'routing.method.title'|trans }}</h2>
+    <p>{{ 'routing.method.note'|trans }}</p>
+    <p>{{ 'routing.no.live'|trans }}</p>
+    <a class="button button-secondary" href="{{ path('app_pilot_map') }}">{{ 'community.map'|trans }}</a>
+</section>
+{% endblock %}
