@@ -237,6 +237,31 @@ storage, or connection to the movement search. R1–R7 remain open. No productio
 field evaluator, actual collection, release or change to the routing policy is
 authorized by these tests.
 
+### Fictional history experiment
+
+`SyntheticEvidenceRecord`, `SyntheticEvidenceHistory` and 32 PHPUnit cases
+exercise a bounded, single-numeric-attribute history using the existing
+single-fact comparison. Record IDs are unique, corrections must reference
+an earlier record with the exact same fixture target and attribute, and
+a correction becomes effective only after independent review before expiry,
+withdrawal or dispute. Once effective, later expiry or withdrawal cannot
+revive the replaced entry. Parallel reviewed replacements and disjoint
+current measurement intervals are conflicts. An unresolved dispute requires
+review. A historical independently reviewed restriction is not silently
+cleared by a new positive value. The fictional archive-restriction flag
+always blocks. These are conservative candidate rules; in this experiment
+there is deliberately no dispute, branch or restriction resolution path.
+
+The record stores optional withdrawal/dispute instants for fixture purposes,
+not an actual append-only review event ledger. The model assumes numeric
+intervals describe the same attribute, extent and target; it does not prove
+that two actual observations are comparable. Pending/unreviewed restrictions
+are outside this experiment, not evidence that real reports may be ignored.
+Reasons, authorized resolution and review/rebind authority still require R1–R7.
+The tests compare outcomes in original and reversed record order, and reject
+invalid correction links. No production service, data ingestion, field
+verification, migration or integration with actual graph/evidence is added.
+
 ## Alternatives and unresolved decisions
 
 - Adding more scalar node tags is smaller but cannot model asymmetric
