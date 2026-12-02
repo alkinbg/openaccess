@@ -22,3 +22,7 @@ Collect only data required for the purpose. Obtain permission for contributed im
 - Keyboard, screen reader, zoom, touch target and contrast checks against WCAG 2.2 AA goals.
 - Accessible feedback and correction flow; moderation capacity and incident response agreed.
 - Explicit no-route and missing-data states; no unconditional safety claims.
+
+## Phase 5 provisional resolution policy
+
+Use [ADR 0005](adr/0005-independent-community-evidence.md). Each approved record has an observation timestamp and explicit expiry, and remains in history after an approved correction. Active contradictory values for the same target/attribute are flagged rather than automatically reconciled. The 180-day/24-hour defaults are provisional; approval does not mean inspection, compatibility, or safety. No replacement of OSM tags.

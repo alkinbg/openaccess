@@ -45,3 +45,7 @@ Exclude known hard violations. Strict mode excludes unknown values for required 
 ## Security and operations
 
 CSRF for browser mutations, authorization for moderation, server-side validation, upload limits and content checks, rate limits, secure sessions and dependency scanning. Strip image EXIF; review faces, plates and private property details. Apply data retention rules before public beta. No paid infrastructure or deployment until approved.
+
+## Phase 5 implementation
+
+See [ADR 0005](adr/0005-independent-community-evidence.md). CommunityAccount, Observation, review and image tables are independent from source OSM data. Native form login, CSRF, voters, account-scoped rate limits and local-only mode. Structured forms submit observations; the public read-only report API and map detail list expose approved allowlisted evidence. No JSON mutation API, live routing, signup or public deployment. Real data collection remains gated.
