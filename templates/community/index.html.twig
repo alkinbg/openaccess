@@ -1,0 +1,25 @@
+{% extends 'community/layout.html.twig' %}
+{% block title %}{{ 'community.title'|trans }} · OpenAccess{% endblock %}
+{% block community_body %}
+    <header class="page-heading">
+        <h1>{{ 'community.title'|trans }}</h1>
+        <p class="lead">{{ 'community.intro'|trans }}</p>
+        <a class="button button-primary" href="{{ path('app_pilot_map') }}">{{ 'community.choose.target'|trans }}</a>
+    </header>
+    <div class="workspace-grid">
+        <section class="panel">
+            <h2>{{ 'community.approved'|trans }}</h2>
+            <p>{{ 'community.latest.help'|trans }}</p>
+            {% include 'community/evidence_list.html.twig' with {reports: approved_reports} only %}
+        </section>
+        <section class="panel">
+            <h2>{{ 'community.my.reports'|trans }}</h2>
+            {% if app.user %}
+                {% include 'community/evidence_list.html.twig' with {reports: own_reports} only %}
+            {% else %}
+                <p>{{ 'community.login.help'|trans }}</p>
+                <a class="button button-secondary" href="{{ path('app_community_login') }}">{{ 'community.login'|trans }}</a>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

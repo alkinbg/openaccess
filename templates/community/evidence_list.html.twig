@@ -1,0 +1,12 @@
+<ul class="evidence-list community-evidence">
+    {% for report in reports %}
+        <li>
+            <h3>{{ ('community.attribute.' ~ report.attribute)|trans }} · {% include 'community/value.html.twig' with {report: report} only %}</h3>
+            <p class="community-state" data-evidence-state="{{ report.evidence_state }}">{{ ('community.state.' ~ report.evidence_state)|trans }}</p>
+            <p>{{ report.feature_id }} · <time datetime="{{ report.observed_at }}">{{ report.observed_at|replace({'T':' ', 'Z':' UTC'}) }}</time></p>
+            <a href="{{ path('app_community_detail', {id: report.id}) }}" class="community-link">{{ 'community.details'|trans }} · {{ report.id|slice(0,8) }}</a>
+        </li>
+    {% else %}
+        <li>{{ 'community.empty'|trans }}</li>
+    {% endfor %}
+</ul>

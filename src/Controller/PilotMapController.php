@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\DTO\Mapping\PilotMapQuery;
+use App\Repository\Community\ObservationRepository;
+use App\Repository\Community\ReportTargetRepository;
+use App\Service\Community\CommunityMode;
+use App\Service\Community\ObservationPresenter;
 use App\Service\Mapping\PilotMapService;
 use InvalidArgumentException;
 use OverflowException;
@@ -21,7 +25,7 @@ final class PilotMapController extends AbstractController
     private const array FILTERS = ['all', 'pedestrian', 'road_context', 'point'];
 
     #[Route(path: ['en' => '/map', 'bg' => '/bg/map'], name: 'app_pilot_map', methods: ['GET'])]
-    public function map(Request $request, PilotMapService $service): Response
+    public function map(Request $request, PilotMapService $service, CommunityMode $communityMode, ReportTargetRepository $targets, ObservationRepository $observations, ObservationPresenter $presenter): Response
     {
         $parameters = $request->query->all();
         try {
@@ -61,6 +65,8 @@ final class PilotMapController extends AbstractController
             $localeParameters['feature'] = $selectedId;
         }
 
+        $communityTarget = $selected !== null && $communityMode->isEnabled() ? $targets->find($selected['id']) : null;
+
         return $this->render('map/index.html.twig', [
             'current_page' => 'app_pilot_map',
             'current_page_parameters' => $localeParameters,
@@ -74,6 +80,8 @@ final class PilotMapController extends AbstractController
             'page' => $page,
             'pages' => $pages,
             'selected' => $selected,
+            'community_target' => $communityTarget,
+            'community_reports' => $communityTarget !== null ? $presenter->many($observations->approved($communityTarget)) : [],
             'selection_missing' => $selectedId !== null && $selected === null,
         ]);
     }

@@ -3,6 +3,7 @@
 {% block styles %}
     <link rel="stylesheet" href="{{ app.request.basePath }}/vendor/leaflet/leaflet.css">
     <link rel="stylesheet" href="{{ app.request.basePath }}/styles/pilot-map.css">
+    {% if community_mode.enabled %}<link rel="stylesheet" href="{{ app.request.basePath }}/styles/community.css">{% endif %}
 {% endblock %}
 {% block notice %}
 <aside class="preview-notice">
@@ -97,6 +98,14 @@
                 <article class="pilot-selected" id="feature-details" tabindex="-1">
                     <h3>{{ 'pilot.details'|trans }} · {{ selected.id }}</h3>
                     {% include 'map/feature.html.twig' with {feature: selected, detailed: true} only %}
+                    {% if community_target %}
+                        <section class="community-evidence-section">
+                            <h3>{{ 'community.approved'|trans }}</h3>
+                            <p>{{ 'community.approval.help'|trans }}</p>
+                            {% include 'community/evidence_list.html.twig' with {reports: community_reports} only %}
+                            <a class="button button-secondary" href="{{ path('app_community_submit', {feature: selected.id}) }}">{{ 'community.submit'|trans }}</a>
+                        </section>
+                    {% endif %}
                 </article>
             {% elseif selection_missing %}
                 <p>{{ 'pilot.feature.missing'|trans }}</p>

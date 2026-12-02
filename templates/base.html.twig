@@ -19,8 +19,9 @@
             <span>Open<span class="brand-accent">Access</span></span>
         </a>
         <nav class="navigation" aria-label="{{ 'nav.main'|trans }}">
-            {% for route, label in {'app_home':'nav.home','app_pilot_map':'nav.map','app_preview_route':'nav.route','app_preview_report':'nav.report'} %}
-                <a href="{{ path(route) }}"{% if current_page == route %} aria-current="page"{% endif %}>{{ label|trans }}</a>
+            {% set report_route = community_mode.enabled ? 'app_community_home' : 'app_preview_report' %}
+            {% for route, label in {'app_home':'nav.home','app_pilot_map':'nav.map','app_preview_route':'nav.route', (report_route):'nav.report'} %}
+                <a href="{{ path(route) }}"{% if current_page == route or (route == 'app_community_home' and current_page starts with 'app_community_') %} aria-current="page"{% endif %}>{{ label|trans }}</a>
             {% endfor %}
         </nav>
         {% set locale_parameters = current_page_parameters|default({}) %}

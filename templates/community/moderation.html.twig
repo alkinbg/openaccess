@@ -1,0 +1,9 @@
+{% extends 'community/layout.html.twig' %}
+{% block title %}{{ 'community.moderation'|trans }} · OpenAccess{% endblock %}
+{% block community_body %}
+    <header class="page-heading"><h1>{{ 'community.moderation'|trans }}</h1><p class="lead">{{ 'community.moderation.help'|trans }}</p></header>
+    <section class="panel">
+        <h2>{{ 'community.pending'|trans }}</h2>
+        {% include 'community/evidence_list.html.twig' with {reports: reports} only %}
+    </section>
+{% endblock %}

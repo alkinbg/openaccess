@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ app.request.basePath }}/styles/community.css">
+{% endblock %}
+{% block notice %}
+    <aside class="preview-notice">
+        <span class="preview-tag">{{ 'community.local'|trans }}</span>
+        <div><strong>{{ 'community.local.notice'|trans }}</strong><p>{{ 'community.local.detail'|trans }}</p></div>
+    </aside>
+{% endblock %}
+{% block body %}
+    <nav class="community-nav" aria-label="{{ 'community.nav'|trans }}">
+        <a class="button button-secondary" href="{{ path('app_community_home') }}">{{ 'community.title'|trans }}</a>
+        <a class="button button-secondary" href="{{ path('app_pilot_map') }}">{{ 'community.map'|trans }}</a>
+        {% if app.user %}
+            {% if is_granted('ROLE_MODERATOR') %}
+                <a class="button button-secondary" href="{{ path('app_community_moderation') }}">{{ 'community.moderation'|trans }}</a>
+            {% endif %}
+            <form method="post" action="{{ path('app_community_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button class="button button-secondary" type="submit">{{ 'community.logout'|trans }}</button>
+            </form>
+        {% else %}
+            <a class="button button-secondary" href="{{ path('app_community_login') }}">{{ 'community.login'|trans }}</a>
+        {% endif %}
+    </nav>
+    {% block community_body %}{% endblock %}
+{% endblock %}

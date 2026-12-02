@@ -1,0 +1,22 @@
+.community-nav { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
+.community-nav form { margin:0; }
+.community-narrow { max-width:32rem; }
+.community-form,.community-field { display:grid; gap:.65rem; }
+.community-form { gap:1.15rem; }
+.community-field label, .community-form legend { font-weight:700; }
+.community-form input:not([type="checkbox"]):not([type="radio"]),.community-form select,.community-form textarea { width:100%; min-width:0; min-height:48px; font:inherit; border:1px solid #718a80; border-radius:.6rem; background:var(--surface); color:var(--ink); padding:.65rem .8rem; }
+.community-form input[type="file"] { padding:.5rem; }
+.community-form input[type="file"]::file-selector-button { font:inherit; max-width:100%; }
+.community-form fieldset { min-width:0; display:grid; gap:.55rem; margin:0; border:1px solid var(--line); padding:1rem; border-radius:.7rem; }
+.community-form button { font:inherit; cursor:pointer; font-weight:750; }
+.community-check { display:flex; min-height:44px; align-items:center; gap:.65rem; font-weight:500 !important; }
+.community-check input { flex:0 0 1.15rem; width:1.15rem; height:1.15rem; accent-color:var(--accent); }
+.community-help,.community-field p { font-size:.94rem; color:var(--muted); }
+.community-error { padding:.8rem; border:2px solid var(--incompatible); color:var(--incompatible); border-radius:.6rem; }
+.community-state { font-weight:750; border-left:4px solid var(--unknown); padding-left:.65rem; }
+.community-state[data-evidence-state="conflict"] { border-color:var(--conflict); }
+.community-state[data-evidence-state="rejected"] { border-color:var(--incompatible); }
+.community-link { display:inline-flex; min-height:44px; align-items:center; overflow-wrap:anywhere; }
+.community-photo { width:auto; max-width:100%; height:auto; border:1px solid var(--line); border-radius:.6rem; }
+.community-coordinates { overflow-wrap:anywhere; }
+.community-evidence-section { border-top:1px solid var(--line); padding-top:1rem; display:grid; gap:.7rem; }

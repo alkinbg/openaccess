@@ -1,0 +1,55 @@
+{% extends 'community/layout.html.twig' %}
+{% block title %}{{ 'community.submit'|trans }} · OpenAccess{% endblock %}
+{% block community_body %}
+    <header class="page-heading"><h1>{{ 'community.submit'|trans }}</h1><p class="lead">{{ 'community.submit.help'|trans }}</p></header>
+    <div class="workspace-grid report-grid">
+        <section class="panel">
+            <h2>{{ 'community.observation'|trans }}</h2>
+            {% if error %}<p class="community-error" role="alert">{{ error|trans }}</p>{% endif %}
+            {% if form.supersedes %}<p class="privacy-note">{{ 'community.correction.notice'|trans }}</p>{% endif %}
+            <form class="community-form" method="post" enctype="multipart/form-data" action="{{ path('app_community_submit', {feature: target.featureId}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('community-report:' ~ target.featureId) }}">
+                <input type="hidden" name="request_key" value="{{ form.request_key }}">
+                <input type="hidden" name="supersedes" value="{{ form.supersedes }}">
+                <div class="community-field">
+                    <label for="attribute">{{ 'community.attribute'|trans }}</label>
+                    <select id="attribute" name="attribute" required>
+                        {% for attribute in attributes %}
+                            <option value="{{ attribute.value }}"{% if attribute.value == form.attribute %} selected{% endif %}>{{ ('community.attribute.' ~ attribute.value)|trans }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="community-field">
+                    <label for="value">{{ 'community.enter.value'|trans }}</label>
+                    <input id="value" name="value" type="text" value="{{ form.value }}" maxlength="64" required aria-describedby="value-help">
+                    <div id="value-help" class="community-help">
+                        {% for attribute in attributes %}<p>{{ ('community.help.' ~ attribute.value)|trans }}</p>{% endfor %}
+                    </div>
+                </div>
+                <div class="community-field">
+                    <label for="observed-at">{{ 'community.observed.utc'|trans }}</label>
+                    <input id="observed-at" type="datetime-local" name="observed_at" value="{{ form.observed_at }}" required aria-describedby="observed-help">
+                    <p id="observed-help">{{ 'community.date.help'|trans }}</p>
+                </div>
+                <div class="community-field">
+                    <label for="photo">{{ 'community.optional.photo'|trans }}</label>
+                    <input id="photo" type="file" name="photo" accept="image/jpeg,image/png" aria-describedby="photo-help">
+                    <p id="photo-help">{{ 'community.photo.help'|trans }}</p>
+                    <label class="community-check"><input type="checkbox" name="photo_permission" value="yes">{{ 'community.photo.permission'|trans }}</label>
+                </div>
+                <button class="button button-primary" type="submit">{{ 'community.send'|trans }}</button>
+            </form>
+        </section>
+        <aside class="panel">
+            <h2>{{ 'community.target'|trans }}</h2>
+            <p>{{ target.featureId }}</p>
+            <p>{{ ('pilot.category.' ~ target.category)|trans }}</p>
+            <dl class="report-fields"><div><dt>{{ 'pilot.coordinates'|trans }}</dt><dd class="community-coordinates">{{ target.geometry.coordinates|json_encode }}</dd></div></dl>
+            {% if target.category == 'pedestrian' %}
+                <p>{{ 'community.direction.help'|trans }}</p>
+            {% endif %}
+            <p class="privacy-note">{{ 'community.privacy.help'|trans }}</p>
+            <a class="button button-secondary" href="{{ path('app_pilot_map', {feature: target.featureId}) }}#feature-details">{{ 'community.back.target'|trans }}</a>
+        </aside>
+    </div>
+{% endblock %}
