@@ -8,6 +8,7 @@
     <title>{% block title %}OpenAccess{% endblock %}</title>
     <link rel="icon" href="{{ app.request.basePath }}/images/brand.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ app.request.basePath }}/styles/openaccess.css">
+    {% block styles %}{% endblock %}
 </head>
 <body>
 <a class="skip-link" href="#main">{{ 'nav.skip'|trans }}</a>
@@ -18,18 +19,19 @@
             <span>Open<span class="brand-accent">Access</span></span>
         </a>
         <nav class="navigation" aria-label="{{ 'nav.main'|trans }}">
-            {% for route, label in {'app_home':'nav.home','app_preview_map':'nav.map','app_preview_route':'nav.route','app_preview_report':'nav.report'} %}
+            {% for route, label in {'app_home':'nav.home','app_pilot_map':'nav.map','app_preview_route':'nav.route','app_preview_report':'nav.report'} %}
                 <a href="{{ path(route) }}"{% if current_page == route %} aria-current="page"{% endif %}>{{ label|trans }}</a>
             {% endfor %}
         </nav>
+        {% set locale_parameters = current_page_parameters|default({}) %}
         <nav class="languages" aria-label="{{ 'nav.language'|trans }}">
-            <a href="{{ path(current_page, {_locale: 'en'}) }}" lang="en" hreflang="en"{% if app.request.locale == 'en' %} aria-current="page"{% endif %}>English</a>
-            <a href="{{ path(current_page, {_locale: 'bg'}) }}" lang="bg" hreflang="bg"{% if app.request.locale == 'bg' %} aria-current="page"{% endif %}>Български</a>
+            <a href="{{ path(current_page, locale_parameters|merge({_locale: 'en'})) }}" lang="en" hreflang="en"{% if app.request.locale == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a href="{{ path(current_page, locale_parameters|merge({_locale: 'bg'})) }}" lang="bg" hreflang="bg"{% if app.request.locale == 'bg' %} aria-current="page"{% endif %}>Български</a>
         </nav>
     </div>
 </header>
 <main id="main" class="container main-content" tabindex="-1">
-    {% include 'components/preview_notice.html.twig' only %}
+    {% block notice %}{% include 'components/preview_notice.html.twig' only %}{% endblock %}
     {% block body %}{% endblock %}
 </main>
 <footer class="site-footer">
@@ -38,5 +40,6 @@
         <div><p>{{ 'footer.status'|trans }}</p><a href="https://github.com/alkinbg/openaccess">{{ 'footer.license'|trans }}</a></div>
     </div>
 </footer>
+{% block scripts %}{% endblock %}
 </body>
 </html>

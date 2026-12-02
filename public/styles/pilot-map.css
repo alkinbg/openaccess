@@ -1,0 +1,52 @@
+.pilot-heading { margin-bottom: 1.3rem; }
+.pilot-heading h1 { max-width: 22ch; }
+.pilot-profiles { display: grid; gap: .75rem; border: 1px solid var(--line); background: var(--surface); padding: 1rem; border-radius: var(--radius); }
+.pilot-profiles > p, .pilot-source p, .pilot-map-panel > .legend p { color: var(--muted); font-size: .94rem; }
+.pilot-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pilot-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); text-decoration: none; font-weight: 650; }
+.pilot-tabs a[aria-current="true"] { border-color: var(--accent); background: var(--mint); color: var(--accent-dark); text-decoration: underline; }
+.pilot-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin-block: 1rem; }
+.pilot-stats > div { background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; padding: 1rem; }
+.pilot-stats dt { font-weight: 650; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.pilot-stats dd { font-size: 1.8rem; font-weight: 760; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pilot-workspace { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); align-items: start; gap: 1rem; margin-top: 1rem; }
+.pilot-source { border: 1px solid var(--line); background: var(--paper); border-radius: .75rem; padding: .8rem; overflow-wrap: anywhere; }
+.pilot-source time { font-variant-numeric: tabular-nums; }
+.pilot-aged { font-weight: 700; color: var(--unknown) !important; }
+#pilot-map-ui { min-width: 0; display: grid; gap: .65rem; }
+#pilot-map-ui [hidden] { display: none !important; }
+.pilot-map { height: clamp(24rem, 55vh, 37rem); width: 100%; background: #edf1e9; border: 1px solid #879a8a; border-radius: .8rem; isolation: isolate; overflow: hidden; }
+.pilot-map svg { max-width: none; }
+.pilot-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pilot-controls button { font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; padding-inline: .8rem; }
+.pilot-credit { font-size: .86rem; overflow-wrap: anywhere; }
+.pilot-legend { list-style: none; display: grid; gap: .55rem; margin: 0; padding: 0; }
+.pilot-legend li { display: flex; align-items: center; gap: .6rem; font-size: .95rem; }
+.pilot-swatch { display: inline-block; flex: 0 0 1.5rem; height: 0; border-top: 4px solid currentColor; }
+.pilot-swatch-unknown { color: var(--unknown); border-top-style: dashed; }
+.pilot-swatch-reported { color: var(--incompatible); border-top: 6px dashed currentColor; }
+.pilot-swatch-review { color: var(--conflict); border-top-style: dotted; }
+.pilot-swatch-context { color: #78857e; }
+.pilot-swatch-point { flex-basis: .9rem; width: .9rem; height: .9rem; border: 2px solid var(--accent-dark); border-radius: 50%; background: #fff; }
+.pilot-results li { gap: .4rem; }
+.pilot-results h3, .pilot-selected h3 { overflow-wrap: anywhere; }
+.pilot-detail-link { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; word-break: break-word; }
+.pilot-selected { display: grid; gap: .65rem; border: 2px solid var(--accent); background: var(--paper); border-radius: .75rem; padding: .8rem; min-width: 0; }
+.pilot-attributes { display: grid; gap: .4rem; }
+.pilot-attributes > div { display: grid; gap: .2rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.pilot-attributes dt { font-weight: 700; }
+.pilot-pagination { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pilot-pagination-summary { font-size: .92rem; color: var(--muted); }
+.pilot-map-selection { display: grid; gap: .6rem; padding: .8rem; border: 2px solid #142d40; border-radius: .75rem; background: var(--paper); }
+.pilot-map-selection p { font-weight: 650; }
+.pilot-map-note { color: var(--muted); font-size: .9rem; }
+@media (max-width: 58rem) { .pilot-workspace { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 36rem) {
+    .pilot-stats { grid-template-columns: minmax(0,1fr); }
+    .pilot-stats > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .pilot-map { height: 24rem; }
+}
+@media (forced-colors: active) {
+    .pilot-swatch { color: CanvasText; }
+    .pilot-tabs a[aria-current="true"] { border: 2px solid Highlight; }
+}

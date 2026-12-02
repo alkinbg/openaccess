@@ -53,7 +53,8 @@ test('preview is usable with scripting disabled', async ({ browser }) => {
         const page = await context.newPage();
         await page.goto('http://127.0.0.1:8090/');
         await page.locator('.hero .button-primary').click();
-        await expect(page.locator('.evidence-list > li')).toHaveCount(4);
+        await expect(page.locator('#evidence .pilot-results > li')).toHaveCount(8);
+        await expect(page.locator('#pilot-map')).toBeHidden();
     } finally {
         await context.close();
     }

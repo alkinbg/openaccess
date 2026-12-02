@@ -29,3 +29,7 @@ Manual review still required: screen-reader use (NVDA/VoiceOver/TalkBack), real 
 ## Local review
 
 Follow docs/development.md, then open the preview routes above. For browser tests with the server running, use npm ci, npx playwright install chromium, npm run test:browser. Node is a development/test dependency only, not a runtime asset build requirement.
+
+## Phase 4 pilot map
+
+The real read-only map is at `/map` and `/bg/map`; fictional design routes remain available and clearly labeled. See [ADR 0004](adr/0004-bounded-pilot-map.md). The map uses only the archived Ruse snapshot; a paginated text view and detail links work without scripting. No directions, field verification or personal data collection. Local map assets require `npm ci --ignore-scripts && npm run assets:build`. The original manual accessibility and lived-experience review gate remains #13.
