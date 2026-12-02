@@ -53,3 +53,7 @@ See [ADR 0005](adr/0005-independent-community-evidence.md). CommunityAccount, Ob
 ## Phase 6 routing research
 
 See [ADR 0006](adr/0006-constrained-routing-laboratory.md). The directed policy-aware search uses a bounded in-memory graph and built-in PHP SPL, with independent Bellman–Ford test comparison. The only interactive route experiment is fictional and dev/test-only. Real archived data is evaluated separately in aggregate CLI diagnostics; no live route API, geographic snapping, real directions, production or personal-data processing. The proposed public routing API remains deferred.
+
+## Phase 7 preparation boundary
+
+The dev/test-only inspection planning command reuses the bounded archived segment query with community evidence explicitly excluded. It selects a deterministic tag-stratified inventory and derives blank segment/endpoint checks from the routing constraint list, exposing gaps in the current synthetic form. No new storage, participant tracking, field observation ingestion or route API. See [pilot protocol](pilot/README.md).

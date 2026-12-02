@@ -30,3 +30,7 @@ Use [ADR 0005](adr/0005-independent-community-evidence.md). Each approved record
 ## Phase 6 research policy
 
 [ADR 0006](adr/0006-constrained-routing-laboratory.md) defines required segment/endpoint evidence checks, directional slope, strict and exploratory policies, conservative archive restrictions and conflict handling. A current publication-reviewed observation is not field verification. The shortest test path is secondary to minimizing distance with unknown conditions. Unknown distance is counted once per directed segment, even when several required attributes are missing. No real route is published before pilot validation.
+
+## Phase 7 preparation
+
+The [pilot validation protocol](pilot/README.md) separates planned objects, field measurement, independent review and participant feedback. The blank worklist is not verified coverage. Required route checks missing from the current synthetic report form, unselectable endpoint nodes and approach-specific/topology gaps must be resolved before controlled actual route comparisons. No positive default, real-data import, live navigation or release is authorized. Human and operational gates remain open.
