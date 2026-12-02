@@ -24,7 +24,7 @@ final readonly class PilotRoutingRepository
     }
 
     /** @return array{snapshot: array, segments: list<array>, observations: list<array>} */
-    public function read(DateTimeImmutable $asOf): array
+    public function read(DateTimeImmutable $asOf, bool $includeCommunity = true): array
     {
         $snapshot = $this->map->findArchivedSnapshot() ?? throw new RuntimeException('Archived pilot snapshot is unavailable.');
         if (new DateTimeImmutable($snapshot['source_base_at']) > $asOf) {
@@ -49,7 +49,7 @@ final readonly class PilotRoutingRepository
         }
 
         $observations = [];
-        if ($this->community->isEnabled()) {
+        if ($includeCommunity && $this->community->isEnabled()) {
             // One statement captures all eligible evidence as of a single
             // reference instant. Never use the community UI's 50-item limit.
             // No contributor identifiers, photos, or account information.

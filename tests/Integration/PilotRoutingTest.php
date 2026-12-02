@@ -9,6 +9,8 @@ use App\DTO\Community\ReviewInput;
 use App\DTO\Routing\MobilityProfile;
 use App\Enum\Routing\UnknownPolicy;
 use App\Repository\Community\ReportTargetRepository;
+use App\Repository\Routing\PilotRoutingRepository;
+use App\Service\Pilot\InspectionPlanner;
 use App\Security\CommunityUserProvider;
 use App\Service\Community\AccountProvisioner;
 use App\Service\Community\ObservationService;
@@ -79,6 +81,9 @@ final class PilotRoutingTest extends KernelTestCase
             // transaction timestamps. Only synthetic CI data enters this test.
             $asOf = $now->modify('+1 minute');
             $before = $builder->build($asOf);
+            $archiveRepository = $container->get(PilotRoutingRepository::class);
+            $planner = $container->get(InspectionPlanner::class);
+            $blankInspectionBefore = $planner->create($archiveRepository->read($asOf, includeCommunity: false));
             $candidate = null;
             foreach ($before->arcs as $arc) {
                 if (str_ends_with($arc->id, ':forward') && $arc->checks['width']->archivedValue === null
@@ -121,6 +126,10 @@ final class PilotRoutingTest extends KernelTestCase
             }
             $conflicted = $builder->build($asOf);
             self::assertSame(52, $conflicted->provenance['community_records']);
+            // Active synthetic evidence must never enter or alter the blank worklist.
+            $archiveOnly = $archiveRepository->read($asOf, includeCommunity: false);
+            self::assertSame([], $archiveOnly['observations']);
+            self::assertSame($blankInspectionBefore, $planner->create($archiveOnly));
             self::assertCount(52, $conflicted->arcs[$candidate->id]->checks['width']->reviewedValues);
             self::assertSame('conflict', $policy->assess($conflicted->arcs[$candidate->id], $profile, $mode)->blocked['width']);
             self::assertNotSame($before->revision, $conflicted->revision);

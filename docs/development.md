@@ -67,3 +67,7 @@ docker compose run --rm app php bin/console app:routing:audit --as-of=2026-12-02
 ```
 
 The command returns no paths, coordinates or user identities. Source timestamps, graph revision, arc counts and sample-search counts are diagnostic, not accessible route claims. In enabled local community mode the reference instant also selects synthetic approved observation history. See ADR 0006. Production refuses both the lab and the command.
+
+## Pilot inspection planning (Phase 7)
+
+See the [pilot protocol](pilot/README.md). After importing the pinned archived snapshot, generate a blank worklist with `docker compose run --rm app php bin/console app:pilot:plan-inspection --env=dev --no-debug`. Default six items per available tag stratum (at most 30); `--per-stratum` accepts 1–25. The command excludes community records and refuses production. Source hashes, planned segment/endpoint checks and synthetic-form gaps are included. Every value is null and not inspected. This is an unordered infrastructure inventory, not navigation or a collection authorization. No field record ingestion or real participant collection is enabled.
