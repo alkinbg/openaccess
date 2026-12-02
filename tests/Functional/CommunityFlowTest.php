@@ -95,6 +95,41 @@ final class CommunityFlowTest extends WebTestCase
         }
     }
 
+    public function testAuthenticatedSubmissionRateLimitConsumesInvalidAttempts(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $db = self::getContainer()->get(Connection::class);
+        $db->beginTransaction();
+
+        try {
+            $handle = 'http-limited-'.bin2hex(random_bytes(5));
+            self::getContainer()->get(AccountProvisioner::class)->create($handle, 'synthetic-only-password');
+            $this->login($client, $handle, 'en');
+            $path = '/community/report/n3138127430';
+            $crawler = $client->request('GET', $path);
+            $token = $crawler->filter('form.community-form input[name="_token"]')->attr('value');
+            $before = (int) $db->fetchOne('SELECT COUNT(*) FROM community_observation');
+            $parameters = [
+                '_token' => $token,
+                'request_key' => bin2hex(random_bytes(16)),
+                'attribute' => 'kerb-height',
+                'value' => '-1',
+                'observed_at' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-1 minute')->format('Y-m-d\\TH:i'),
+            ];
+            for ($attempt = 0; $attempt < 12; ++$attempt) {
+                $client->request('POST', $path, $parameters);
+                self::assertResponseStatusCodeSame(422);
+            }
+            $client->request('POST', $path, $parameters);
+            self::assertResponseStatusCodeSame(429);
+            self::assertGreaterThan(0, (int) $client->getResponse()->headers->get('Retry-After'));
+            self::assertSame($before, (int) $db->fetchOne('SELECT COUNT(*) FROM community_observation'));
+        } finally {
+            $db->rollBack();
+        }
+    }
+
     private function login(KernelBrowser $client, string $handle, string $locale): void
     {
         $prefix = $locale === 'bg' ? '/bg' : '';

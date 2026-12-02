@@ -15,10 +15,10 @@ async function accessibility(page) {
     expect(results.violations).toEqual([]);
 }
 
-test('localized contribution, private image, moderation and redacted public evidence', async ({ browser }) => {
-    const contributor = await browser.newContext({ viewport: { width: 320, height: 900 } });
+test('localized contribution, private image, moderation and redacted public evidence', async ({ browser, baseURL }) => {
+    const contributor = await browser.newContext({ baseURL, viewport: { width: 320, height: 900 } });
     const moderator = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-    const anonymous = await browser.newContext();
+    const anonymous = await browser.newContext({ baseURL });
     try {
         const page = await contributor.newPage();
         await login(page, 'bg', 'e2e-contributor');
