@@ -86,6 +86,7 @@ final class ArchivedConstraintReader
                 }
                 if (($tags['highway'] ?? null) === 'steps' && ($value === null || $value === 0 || !$constraint->accepts($value))) {
                     // A lower bound only, sufficient to reject a zero-step profile.
+                    $review = $value !== null;
                     $value = 1;
                 }
                 break;
@@ -94,7 +95,10 @@ final class ArchivedConstraintReader
                 break;
         }
 
-        return ['value' => $value !== null && $constraint->accepts($value) ? $value : null, 'review' => $review];
+        if ($value !== null && !$constraint->accepts($value)) {
+            return ['value' => null, 'review' => true];
+        }
+        return ['value' => $value, 'review' => $review];
     }
 
     private function tag(array $tags, string $key): ?string

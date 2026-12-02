@@ -26,3 +26,7 @@ Collect only data required for the purpose. Obtain permission for contributed im
 ## Phase 5 provisional resolution policy
 
 Use [ADR 0005](adr/0005-independent-community-evidence.md). Each approved record has an observation timestamp and explicit expiry, and remains in history after an approved correction. Active contradictory values for the same target/attribute are flagged rather than automatically reconciled. The 180-day/24-hour defaults are provisional; approval does not mean inspection, compatibility, or safety. No replacement of OSM tags.
+
+## Phase 6 research policy
+
+[ADR 0006](adr/0006-constrained-routing-laboratory.md) defines required segment/endpoint evidence checks, directional slope, strict and exploratory policies, conservative archive restrictions and conflict handling. A current publication-reviewed observation is not field verification. The shortest test path is secondary to minimizing distance with unknown conditions. Unknown distance is counted once per directed segment, even when several required attributes are missing. No real route is published before pilot validation.

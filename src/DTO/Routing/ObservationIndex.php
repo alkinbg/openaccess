@@ -21,6 +21,11 @@ final readonly class ObservationIndex
     {
         $index = [];
         foreach ($rows as $row) {
+            // A ramp observation alone cannot establish step-free access.
+            // Its row remains in the graph revision but never overrides steps.
+            if ($row['attribute'] === 'ramp') {
+                continue;
+            }
             $constraint = Constraint::from($row['attribute']);
             $value = $row['value_int'] !== null ? (int) $row['value_int'] : $row['value_code'];
             if ((!is_int($value) && !is_string($value)) || !$constraint->accepts($value)

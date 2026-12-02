@@ -42,6 +42,18 @@ jobs:
           cmp var/geography/pilot-audit.json var/geography/pilot-audit-repeat.json
           python3 scripts/verify-pilot-audit.py var/geography/pilot-audit.json
           cat var/geography/pilot-audit.json
+      - name: Verify reproducible archived routing diagnostics (no real paths)
+        run: |
+          docker compose run --rm app php bin/console app:routing:audit --as-of=2026-12-02T00:00:00Z --env=test --no-debug > var/geography/routing-audit.json
+          docker compose run --rm app php bin/console app:routing:audit --as-of=2026-12-02T00:00:00Z --env=test --no-debug > var/geography/routing-audit-repeat.json
+          cmp var/geography/routing-audit.json var/geography/routing-audit-repeat.json
+          cat var/geography/routing-audit.json
+      - name: Retain archived routing diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-routing-audit
+          path: var/geography/routing-audit.json
+          retention-days: 90
       - name: Verify
         run: docker compose run --rm app sh scripts/verify.sh
       - name: Retain actual pilot audit

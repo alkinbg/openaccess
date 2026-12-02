@@ -49,3 +49,7 @@ CSRF for browser mutations, authorization for moderation, server-side validation
 ## Phase 5 implementation
 
 See [ADR 0005](adr/0005-independent-community-evidence.md). CommunityAccount, Observation, review and image tables are independent from source OSM data. Native form login, CSRF, voters, account-scoped rate limits and local-only mode. Structured forms submit observations; the public read-only report API and map detail list expose approved allowlisted evidence. No JSON mutation API, live routing, signup or public deployment. Real data collection remains gated.
+
+## Phase 6 routing research
+
+See [ADR 0006](adr/0006-constrained-routing-laboratory.md). The directed policy-aware search uses a bounded in-memory graph and built-in PHP SPL, with independent Bellman–Ford test comparison. The only interactive route experiment is fictional and dev/test-only. Real archived data is evaluated separately in aggregate CLI diagnostics; no live route API, geographic snapping, real directions, production or personal-data processing. The proposed public routing API remains deferred.
