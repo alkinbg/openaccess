@@ -28,8 +28,20 @@ final class PilotInspectionTest extends KernelTestCase
         self::assertSame(975, $plan['inventory']['endpoint_nodes']);
         self::assertEqualsWithDelta(12268531, $plan['inventory']['source_segment_length_mm'], 518);
         self::assertSame('06c7fde49bba480081e2f98df52b7ec3efadf1c0faa5aa009e4941ddd9f32435', $plan['source']['source_sha256']);
-        self::assertLessThanOrEqual(30, $plan['sample']['segments']);
-        self::assertGreaterThan(0, $plan['sample']['segments']);
+        // Independent selection over the original archived JSON and WGS84
+        // length check established these expected counts for this pinned source.
+        self::assertSame(27, $plan['sample']['segments']);
+        self::assertSame(52, $plan['sample']['endpoint_nodes']);
+        self::assertSame(540, $plan['sample']['planned_check_entries']);
+        self::assertSame(385, $plan['sample']['entries_not_supported_by_synthetic_form']);
+        self::assertEqualsWithDelta(287763, $plan['sample']['source_segment_length_mm'], 14);
+        self::assertSame([
+            'steps-tag' => ['inventory' => 28, 'selected' => 6],
+            'access-direction-barrier-tag' => ['inventory' => 50, 'selected' => 6],
+            'crossing-kerb-tag' => ['inventory' => 34, 'selected' => 6],
+            'dimension-grade-tag' => ['inventory' => 3, 'selected' => 3],
+            'general' => ['inventory' => 921, 'selected' => 6],
+        ], $plan['strata']);
         self::assertSame(0, $plan['sample']['inspected_segments']);
         self::assertSame([], $archive['observations']);
         self::assertSame($plan, $planner->create($archive));
