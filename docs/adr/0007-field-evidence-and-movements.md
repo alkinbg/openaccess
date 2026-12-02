@@ -217,6 +217,26 @@ comparison remain open. This experiment is a candidate for discussion,
 not acceptance of R1–R7. Execution and exact-head CI evidence must be
 reported separately.
 
+### Single-fact numeric experiment
+
+The separate test-only `SyntheticNumericEvidence` and `SyntheticNumericPolicy`
+exercise numeric intervals in `SyntheticNumericPolicyTest` (29 cases).
+The fixture ID encodes revision and direction for exact string matching; it is
+not an implementation of real source/topology binding. The fixture accepts
+only fictional targets. It distinguishes missing measurement/precision, partial
+extent, absent method, publication-only review, future review, expiry at the
+evaluation instant, wrong attribute/target, incompatible and uncertain bounds.
+A measured local grade extreme is compared as its own numeric fact; grade
+reversal and combining extrema remain unimplemented. Limits are illustrative
+inputs and numeric ranges are fixture-validation bounds, not design standards.
+
+This isolated single-fact comparison cannot establish traversability. It has no
+reviewer authentication, actual method validation, actual geometry coverage,
+record lifecycle, conflict resolution, archive-restriction reconciliation,
+storage, or connection to the movement search. R1–R7 remain open. No production
+field evaluator, actual collection, release or change to the routing policy is
+authorized by these tests.
+
 ## Alternatives and unresolved decisions
 
 - Adding more scalar node tags is smaller but cannot model asymmetric
