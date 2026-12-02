@@ -201,6 +201,22 @@ existing archived import, worklist, routing audit and browser regressions still
 pass. Retain exact-head CI and review evidence; none of these cases has been
 executed by this documentation change.
 
+## Test-only feasibility experiment
+
+The test namespace now contains a small, bounded movement-state search
+(`tests/Support/Pilot/SyntheticMovementSearch.php`) and fictional PHPUnit
+counterexamples (`tests/Unit/Pilot/SyntheticMovementSearchTest.php`).
+It consumes pre-assessed tri-state flags, not actual measurements, and proves
+nothing about evidence provenance, uncertainty, field verification or real
+route compatibility. It has no production service, persistence, API, or
+connection to the archived graph. The cases cover parts of FE-01, FE-02,
+FE-08, FE-09 and FE-16–FE-20: separate approaches, explicit ordered movement,
+exact start/finish binding, unknown/forbidden states, alternative arrivals
+and segment-only length. Other review cases and independent algorithm
+comparison remain open. This experiment is a candidate for discussion,
+not acceptance of R1–R7. Execution and exact-head CI evidence must be
+reported separately.
+
 ## Alternatives and unresolved decisions
 
 - Adding more scalar node tags is smaller but cannot model asymmetric
