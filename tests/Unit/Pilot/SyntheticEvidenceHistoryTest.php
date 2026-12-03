@@ -58,6 +58,18 @@ final class SyntheticEvidenceHistoryTest extends TestCase
         yield 'FE-10 other revision not inherited' => [[self::record('other', target: 'fixture:v2:segment-a:forward')], 'unknown'];
         yield 'dispute on another revision isolated' => [[$first, self::record('other', target: 'fixture:v2:segment-a:forward', disputed: '12:00')], 'compatible'];
         yield 'chained correction expiry never revives ancestors' => [[$first, $replace, self::record('third', 'replace', recorded: '10:45', reviewed: '11:30', expires: '12:00')], 'unknown'];
+        yield 'reviewed descendant of unreviewed parent' => [
+            [$first, self::record('replace', 'first', recorded: '10:15', independent: false), self::record('third', 'replace', recorded: '10:45', reviewed: '11:30')],
+            'review-required',
+        ];
+        yield 'expired descendant of unreviewed parent cannot admit ancestor' => [
+            [$first, self::record('replace', 'first', recorded: '10:15', independent: false), self::record('third', 'replace', recorded: '10:45', reviewed: '11:30', expires: '12:00')],
+            'review-required',
+        ];
+        yield 'late review of parent cannot repair previous correction retroactively' => [
+            [$first, self::record('replace', 'first', recorded: '10:15', reviewed: '11:45'), self::record('third', 'replace', recorded: '10:45', reviewed: '11:30')],
+            'review-required',
+        ];
     }
 
     #[DataProvider('invalidHistories')]

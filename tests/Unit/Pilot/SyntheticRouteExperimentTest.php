@@ -52,8 +52,6 @@ final class SyntheticRouteExperimentTest extends TestCase
             $segments[$short]['records'][] = self::record($segments[$short]['axis'], 'cross-grade', 10, 10, 10, 'other');
         } elseif ($case === 'withdrawn-grade') {
             $segments[$short]['records'][5] = new SyntheticEvidenceRecord('fixture:withdrawn', $segments[$short]['records'][5]->evidence, withdrawnAt: self::time('12:00'));
-        } elseif ($case === 'wrong-target') {
-            $segments[$short]['records'][0] = self::record(self::id('wrong'), 'minimum-width', 1000, 1000, 1000);
         } elseif ($case === 'missing-turn') {
             $segments[$short]['access'] = false;
             $turns = [];
@@ -68,7 +66,7 @@ final class SyntheticRouteExperimentTest extends TestCase
     public static function cases(): iterable
     {
         yield 'shortest eligible' => ['baseline', 100];
-        foreach (['missing-width', 'uncertain-width', 'expired-correction', 'conflicting-width', 'high-entry-kerb', 'unknown-exit', 'unknown-access', 'missing-cross', 'ambiguous-grade-history', 'withdrawn-grade', 'wrong-target'] as $case) {
+        foreach (['missing-width', 'uncertain-width', 'expired-correction', 'conflicting-width', 'high-entry-kerb', 'unknown-exit', 'unknown-access', 'missing-cross', 'ambiguous-grade-history', 'withdrawn-grade'] as $case) {
             yield $case => [$case, 350];
         }
         foreach (['missing-turn', 'missing-finish', 'missing-start'] as $case) {
@@ -86,7 +84,35 @@ final class SyntheticRouteExperimentTest extends TestCase
         self::assertNull($experiment->distance($segments, [], 'B', 'A', [$reverse], [$reverse], self::time('12:00'), 900, 20, 70, 30, 20));
         self::assertSame(100, $experiment->distance($segments, [], 'B', 'A', [$reverse], [$reverse], self::time('12:00'), 900, 20, 30, 70, 20));
         $segments[$reverse]['records'][1] = $segments[$forward]['records'][1];
-        self::assertNull($experiment->distance($segments, [], 'B', 'A', [$reverse], [$reverse], self::time('12:00'), 900, 20, 30, 70, 20));
+        $this->expectException(InvalidArgumentException::class);
+        $experiment->distance($segments, [], 'B', 'A', [$reverse], [$reverse], self::time('12:00'), 900, 20, 30, 70, 20);
+    }
+
+    #[DataProvider('invalidBindings')]
+    public function testRejectsMalformedRecordAssignment(string $case): void
+    {
+        $first = self::id('first');
+        $second = self::id('second');
+        $segments = [$first => self::segment('first', 'A', 'J', 100), $second => self::segment('second', 'J', 'B', 100)];
+        if ($case === 'foreign-target') {
+            $segments[$second]['records'][] = self::record($first, 'minimum-width', 500, 500, 500, 'contradiction');
+        } elseif ($case === 'foreign-attribute') {
+            $segments[$first]['records'][] = self::record($first, 'kerb-height', 60, 60, 60);
+        } else {
+            // Different target and payload with an ID already used by the first segment.
+            $segments[$second]['records'][0] = new SyntheticEvidenceRecord(
+                $segments[$first]['records'][0]->id, $segments[$second]['records'][0]->evidence,
+            );
+        }
+        $this->expectException(InvalidArgumentException::class);
+        self::experiment()->distance($segments, [$first => [$second => true]], 'A', 'B', [$first], [$second], self::time('12:00'), 900, 20, 70, 30, 20);
+    }
+
+    public static function invalidBindings(): iterable
+    {
+        yield 'misfiled contradiction cannot be ignored' => ['foreign-target'];
+        yield 'attribute bound to wrong scope' => ['foreign-attribute'];
+        yield 'same ID different record on another segment' => ['duplicate-id'];
     }
 
     public function testRejectsInconsistentSharedAxis(): void

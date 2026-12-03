@@ -323,6 +323,27 @@ code, database, API, dependencies or actual field evidence is changed.
 R1–R7, independent review, exact-head CI and actual pilot validation remain
 required.
 
+### Internal review corrections
+
+A reviewed correction referencing a parent without independent review at
+the correction's review instant now yields `review-required`. A later
+parent review does not retroactively resolve that link; a separate approved
+resolution procedure would be required. This prevents a broken correction
+chain from leaving an older ancestor eligible after the descendant expires.
+
+The composed route fixture rejects records whose target/attribute do not
+belong to the containing directed segment, its exact approaches or shared
+grade axis. It also rejects inconsistent reuse of an immutable record ID
+across the entire fixture graph. Identical grade records shared by both
+directions remain permitted. The earlier wrong-target routing case now
+rejects malformed input rather than merely ignoring it: otherwise a
+misfiled contradiction could be silently omitted from the intended target.
+
+These are deliberately conservative synthetic rules pending field/governance
+review, not an accepted real correction or storage policy. The focused
+regressions cover unreviewed and late-reviewed parents, descendant expiry,
+foreign target/attribute and conflicting IDs across segments.
+
 ## Alternatives and unresolved decisions
 
 - Adding more scalar node tags is smaller but cannot model asymmetric

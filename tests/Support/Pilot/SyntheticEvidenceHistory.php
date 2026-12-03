@@ -54,6 +54,11 @@ final readonly class SyntheticEvidenceHistory
             }
             $reviewed[] = $record;
             if ($record->supersedes !== null) {
+                // A reviewed descendant cannot establish an unreviewed link
+                // retroactively. Keep the chain unresolved until explicitly reviewed.
+                if (!$byId[$record->supersedes]->independentlyReviewedAt($fact->reviewedAt)) {
+                    return 'review-required';
+                }
                 $children[$record->supersedes][] = $record->id;
             }
         }

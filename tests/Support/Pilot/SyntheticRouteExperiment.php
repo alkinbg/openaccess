@@ -45,6 +45,7 @@ final readonly class SyntheticRouteExperiment
         $checked = [];
         $axes = [];
         $axisEvidence = [];
+        $recordsById = [];
         foreach ($segments as $id => $segment) {
             $axis = $segment['axis'];
             $reverse = $segment['reverse'];
@@ -65,7 +66,23 @@ final readonly class SyntheticRouteExperiment
             $exit = $this->history->assess($records, $id.':exit', 'kerb-height', $asOf, maximum: $maximumKerb);
             $gradeRecords = [];
             foreach ($records as $record) {
-                if ($record->evidence->target === $axis && in_array($record->evidence->attribute, ['minimum-longitudinal-grade', 'maximum-longitudinal-grade', 'cross-grade'], true)) {
+                $fact = $record->evidence;
+                // Reject misfiled evidence rather than silently omitting a
+                // potentially conflicting observation from its actual target.
+                $attributes = match ($fact->target) {
+                    $id => ['minimum-width'],
+                    $id.':entry', $id.':exit' => ['kerb-height'],
+                    $axis => ['minimum-longitudinal-grade', 'maximum-longitudinal-grade', 'cross-grade'],
+                    default => [],
+                };
+                if (!in_array($fact->attribute, $attributes, true)) {
+                    throw new InvalidArgumentException('Misbound fictional route evidence.');
+                }
+                if (isset($recordsById[$record->id]) && $recordsById[$record->id] != $record) {
+                    throw new InvalidArgumentException('Conflicting fictional record identity.');
+                }
+                $recordsById[$record->id] = $record;
+                if ($fact->target === $axis) {
                     $gradeRecords[$record->id] = $record;
                 }
             }
