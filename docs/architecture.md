@@ -4,6 +4,8 @@
 
 Symfony 8, PHP 8.4+, PostgreSQL/PostGIS, Doctrine ORM and DBAL, Twig, locally built Leaflet SVG for the bounded pilot (ADR 0004), OpenStreetMap data. Symfony UX/Stimulus and MapLibre remain candidates for future justified requirements. Evaluate a compatible routing engine against a local test graph before adopting it. Docker Compose for reproducible local development; Redis and Messenger only when justified by workloads. Pin dependencies through lock files after verifying supported versions.
 
+A [geospatial technology desk study](research/geospatial-technology-evaluation.md) records the current OpenSidewalks, MapLibre and Martin candidates and future comparison gates. It does not change the stack or pilot boundaries.
+
 ## Boundaries
 
 Start with a modular monolith, not microservices. Use Symfony conventions, feature-grouped services and DTOs. Keep integration-specific formats outside domain rules.
