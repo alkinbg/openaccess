@@ -135,10 +135,12 @@ Evaluate in this order, only after the pilot's needs are understood:
    or simplified tile geometry a routing graph.
 4. **Martin comparison**: if dynamic tile traffic or tile generation
    demonstrably benefits from a separate service, evaluate a pinned
-   supported version against the PostGIS reference. The current docs list
-   PostgreSQL 12+/PostGIS 3.5+ and modern x86 CPU requirements for some
-   prebuilt images; verify actual compatibility with the chosen binary,
-   CPU and Compose image. Martin 2.0.0 was released yesterday relative
+   supported version against the PostGIS reference. The [Martin 2.0 migration guide](https://github.com/maplibre/martin/blob/martin-v2.0.0/docs/content/migration-guide.md)
+   requires PostgreSQL 15+ and PostGIS 3.5+ for PostgreSQL sources; Martin
+   2.0 refuses to start against older versions. The current Compose image
+   declares PostgreSQL 18/PostGIS 3.7, meeting those version floors on paper.
+   Verify the chosen image, binary, CPU requirements and actual operation
+   before adoption. Martin 2.0.0 was released yesterday relative
    to this note; do not assume immediate production readiness.
 
 A possible future architecture is browser (optional MapLibre) -> same-origin
