@@ -49,6 +49,8 @@ The current community form supports width, kerb, slope, steps, surface, ramp and
 
 Do not fill unsupported checks with defaults, infer clear endpoints from missing tags, or treat a moderation approval as field verification. Different crossings/approaches to the same node may have different kerbs or hazards; one scalar grade can hide a short steep part; a binary wheelchair flag cannot describe all people/equipment. Before real route experiments, resolve the field-verification/provenance model, directional and approach-specific measurements, non-uniform segment conditions, unmapped infrastructure, turns and crossing/level topology. Preserve old observations; validate a reviewed replacement mechanism instead of overwriting archive restrictions. Compare the revised model on synthetic counterexamples before attempting a real comparison.
 
+A concrete candidate for review is [ADR 0007 — Field evidence and directed pedestrian movements](../adr/0007-field-evidence-and-movements.md), with 20 fictional counterexamples and a [Bulgarian review worksheet](field-evidence-review.bg.md). Neither is an accepted decision or permission to collect data; #22 stays open until the agreed model is implemented and independently validated.
+
 ## Acceptance evidence (not yet obtained)
 
 - Named local lead and approved participant recruitment/consent process; voluntary participation with lived-experience input, not a developer-only simulation.
