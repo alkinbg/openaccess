@@ -262,6 +262,34 @@ The tests compare outcomes in original and reversed record order, and reject
 invalid correction links. No production service, data ingestion, field
 verification, migration or integration with actual graph/evidence is added.
 
+### Directional grade experiment
+
+`SyntheticGradePolicy` and 31 PHPUnit cases exercise FE-03, FE-04 and
+FE-18 using the single-fact numeric comparison. The minimum and maximum
+signed longitudinal extrema are bound to an exact fictional source axis
+and must agree on the observation instant and method for a positive result.
+In the reverse direction, the interval [min,max] becomes [-max,-min].
+The test policy implements this by exchanging the uphill/downhill limits
+in the fixed reference axis, without changing the original records.
+
+The cross-grade fact is defined here as the signed extremum of absolute
+magnitude over the entire assessed extent, not the mean or one local
+reading. It uses a symmetric absolute limit in either direction. A missing,
+expired, uncertain or incomplete required fact cannot yield a positive
+grade result; a known incompatible grade blocks. This is a proposed
+measurement convention for discussion, not an accepted field procedure.
+The matching time/method is only a fixture consistency check, not proof
+of a real shared inspection or complete geometric coverage. The numeric
+ranges and limit values are test inputs, not accessibility standards.
+
+A grade-only positive result does not authorize either direction of travel.
+Approaches, transitions, access, surfaces, clearances and all other agreed
+constraints remain separate. This prototype does not resolve history or
+conflicts for a grade envelope, integrate with the movement search or
+implement a full field evaluator. No production service, schema, API,
+dependencies or real evidence ingestion changed. R1–R7 and field validation
+remain open.
+
 ## Alternatives and unresolved decisions
 
 - Adding more scalar node tags is smaller but cannot model asymmetric
