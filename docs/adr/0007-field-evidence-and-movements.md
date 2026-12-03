@@ -290,6 +290,39 @@ implement a full field evaluator. No production service, schema, API,
 dependencies or real evidence ingestion changed. R1–R7 and field validation
 remain open.
 
+### Composed fictional route experiment and independent search comparison
+
+`SyntheticRouteExperiment` combines the existing numeric, history, grade
+and movement test helpers. A directed fixture segment derives its direction
+and endpoint order from its source-axis identity; width and entry/exit kerbs
+have exact direction-specific targets. All three histories must be compatible,
+the longitudinal and cross-grade checks positive, and explicit access and
+approach flags true. Ordered transition and start/finish eligibility are still
+explicit fixture flags. Both directions of one axis must agree on geometry
+and grade records. More than one grade record for an attribute, a correction,
+or unresolved grade history prevents admission; the experiment deliberately
+does not select a grade envelope from a history before R1–R7 are agreed.
+
+The composition tests exercise alternative routes and no-route outcomes
+when width, kerbs, access, approach, grade, history or movement evidence
+is insufficient. They include asymmetric grade limits and separate reverse
+approach evidence. An independent exhaustive simple-state-path enumeration
+compares movement-search distances over eight deterministic five-node graphs,
+all 160 ordered distinct endpoint pairs, and repeats comparisons with reversed
+input ordering. It checks search on pre-assessed fictional flags; it is not
+an independent verification of the full measurement and history policy.
+The composed experiment returns distance or no-route, not path or reasons.
+
+This remains a bounded test-only prototype. Access/entry/exit and transition
+flags stand for unmodelled fixture facts, not authenticated real evidence;
+the numeric histories and grade convention are not approved field standards.
+The independent comparison does not establish real accessibility or coverage,
+grade history resolution, complete physical constraint representation,
+archive restriction replacement, or a full field evaluator. No application
+code, database, API, dependencies or actual field evidence is changed.
+R1–R7, independent review, exact-head CI and actual pilot validation remain
+required.
+
 ## Alternatives and unresolved decisions
 
 - Adding more scalar node tags is smaller but cannot model asymmetric
