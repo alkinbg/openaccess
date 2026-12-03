@@ -17,8 +17,11 @@ and device requirements are agreed. Keep a server-rendered, non-map view
 independent of any renderer. Do not rewrite application code in Rust or
 replace the interface with React without a measured requirement.
 
-The archived inventory contains 2,111 line segments, including 1,036
-pedestrian candidates and 975 pedestrian endpoint nodes; these are mapped
+The archived inventory contains 2,111 line segments: 1,036 pedestrian
+candidate segments and 1,075 road-context segments (ADR 0004 and ADR 0006).
+Separately, the pedestrian candidate graph has 975 distinct source endpoint
+nodes (ADR 0006); these are not part of the line-segment total and should
+not be confused with the map's selected point features. All are mapped
 objects, not validated physical coverage. The current bounded API allows
 at most 4,000 features. `PilotMapRepository` pins the archived source and
 extraction identities. `PilotMapService` classifies raw tags and retains
